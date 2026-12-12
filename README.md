@@ -3,11 +3,27 @@
 A synthetic shared-ride service for the Lower Montgomery County ODD: Lower Merion, Upper Merion, Norristown, Colonial, Wissahickon,
 Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts. Its TAM is 720,628 person-trips/day with both ends in the ODD and at least 0.5 mi.
 
-## Two data sources, two counties (64 scenarios)
+## Three data sources
 - **Team report (2020 MOVES data):** the report's 8 main Books of Business (Mercer and Montgomery; 2026/20, 2027/200, 2028/500 and 2030/2,000 cars).
   - Each is replayed from Skyler's engine at that stage's operator setting, so shares served, waits and AVO match Table S.1 exactly.
   - Built by `sim/report_scenarios.py`, which runs `sim/skyler_engine.py`, an unchanged copy of `build/engine.py`.
   - The 2020 data has no ages or genders, so cars are coloured by how many riders share them, and riders show their MOVES place names and P(AV).
+- **HandyRides plans (v0.5.3):** Kornhauser's HandyRides tool run on each team BoB and on course sample BoBs (Mercer 1,000-trip sample; South Atlanta 1,000 and 5,000).
+  - Each plan is HandyRides' own `VOP_LONG.csv` export, replayed in the app. Fleet sizes, service miles and empty miles match HandyRides' summary exactly.
+  - Settings: the stage's operator seats, 5-minute walk, 20% inconvenience, constant 20 mph (Speed Profile off).
+  - HandyRides sizes the fleet itself: it finds the smallest fleet that serves every ride-share group, which can exceed the planned fleet.
+  - **Open a HandyRides plan** (left rail) loads any `VOP_LONG.csv` you export, with its BoB CSV optional, so new HandyRides runs can be viewed without rebuilding the site.
+  - Results (smallest fleet serving every group; operator seats, 5-min walk, 20% inconvenience, 20 mph):
+
+    | Book | Mercer | Montgomery |
+    |---|---|---|
+    | 2026 (planned 20 cars, 1,000 trips) | 16 | 31 |
+    | 2027 (planned 200, 10,000 trips) | 238 | 237 |
+    | 2028 (planned 500, 25,000 trips) | 610 | 723 |
+    | 2030 (planned 2,000, 100,000 trips) | 3,067 | 3,098 |
+
+    Course samples: Mercer BoB_1000CH_HR needs 47 cars; South Atlanta BoB_Atl_26k_1k needs 19 and BoB_Atl_26k_5k needs 70. (BoB_5000CH_HR stalls in HandyRides' fleet search and is left out.)
+  - `sim/handyrides/run_handyrides.py` drives HandyRides headlessly. `sim/handyrides/package_hr.py` adds the exports to `web/public/data`.
 - **2026 synthetic population:** the tiered children → seniors → commuters books for every day and fleet size, simulated with `sim/vop.py`. Age, gender and children-only filters work here.
 
 ## Pieces

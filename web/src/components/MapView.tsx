@@ -58,7 +58,7 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
     <>
       <div ref={el} className="map" />
       <div className="legend" aria-label="Map key">
-        {(sc.meta.source === 'report' ? KEY_REP : KEY_SYN).map(([k, l]) =>
+        {(sc.meta.source === 'report' || sc.meta.source === 'handyrides' ? KEY_REP : KEY_SYN).map(([k, l]) =>
           <span key={k}><i style={{ background: COLOR[k] }} />{l}</span>)}
         <span className="hint">Larger dot = more riders. Click a car to see who is on board.</span>
       </div>

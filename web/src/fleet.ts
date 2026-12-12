@@ -51,7 +51,7 @@ export function rideClass(s: VehicleState, sc: Scenario): RideClass {
   const T = sc.trips;
   if (s.riders.some(r => T.tier[r] === 9)) return 'you';
   // the 2020 MOVES data has no ages, so report scenarios are coloured by how many riders share the car
-  if (sc.meta.source === 'report') { const n = s.riders.length; return n >= 4 ? 'occ4' : (`occ${n}` as RideClass); }
+  if (sc.meta.source === 'report' || sc.meta.source === 'handyrides') { const n = s.riders.length; return n >= 4 ? 'occ4' : (`occ${n}` as RideClass); }
   if (s.riders.every(r => T.age[r] < 18 || T.tier[r] === 1)) return 'child';  // school children (incl. 18-year-old seniors in high school)
   if (s.riders.some(r => T.age[r] >= 65)) return 'senior';
   return 'adult';

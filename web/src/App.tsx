@@ -8,14 +8,22 @@ import Timeline from './components/Timeline';
 import VehiclePanel from './components/VehiclePanel';
 import CallRide, { type PickMode } from './components/CallRide';
 import StatsPage from './components/StatsPage';
+import OpenPlan from './components/OpenPlan';
+import { scenarioFromHandyRides } from './handyrides';
 
 export interface RideLog { t: number; ok: boolean; text: string; vehicle?: number }
 
-async function loadScenario(file: string): Promise<Scenario> {
-  // scenario files are gzipped JSON (.jsonz), unzipped in the browser to keep the deployment small
+// data files are gzipped (.jsonz scenarios, .csvz HandyRides exports) and unzipped in the browser
+async function gunzipText(file: string): Promise<string> {
   const r = await fetch(`${import.meta.env.BASE_URL}data/${file}`);
   if (!r.ok || !r.body) throw new Error(`Could not load ${file}`);
-  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function loadScenario(e: IndexEntry): Promise<Scenario> {
+  if (e.source === 'handyrides')
+    return scenarioFromHandyRides(await gunzipText(e.file), e.bob ? await gunzipText(e.bob) : null,
+      { name: e.label ?? e.id, capacity: e.seats ?? 4, mph: e.mph ?? 20, plannedFleet: e.planned_fleet, city: e.city });
+  return JSON.parse(await gunzipText(e.file));
 }
 
 export default function App() {
@@ -25,6 +33,8 @@ export default function App() {
   const [day, setDay] = useState('Mon');
   const [fleetSize, setFleetSize] = useState(200);
   const [year, setYear] = useState(2027);
+  const [planId, setPlanId] = useState('');
+  const [custom, setCustom] = useState<{ sc: Scenario; name: string } | null>(null);
   const [sc, setSc] = useState<Scenario | null>(null);
   const [error, setError] = useState('');
   const [page, setPage] = useState<'map' | 'stats'>('map');
@@ -40,17 +50,22 @@ export default function App() {
 
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/index.json`).then(r => r.json()).then(setIndex).catch(() => setError('Could not load data/index.json')); }, []);
   const options = useMemo(() => (index?.scenarios ?? []).filter(s => s.source === source && s.city === city), [index, source, city]);
-  const entry: IndexEntry | undefined = useMemo(() => source === 'report'
+  const indexEntry: IndexEntry | undefined = useMemo(() => source === 'report'
     ? options.find(s => s.year === year) ?? options[0]
-    : options.find(s => s.day === day && s.fleet === fleetSize) ?? options[0], [options, source, year, day, fleetSize]);
+    : source === 'handyrides' ? options.find(s => s.id === planId) ?? options[0]
+    : options.find(s => s.day === day && s.fleet === fleetSize) ?? options[0], [options, source, year, day, fleetSize, planId]);
+  const entry: IndexEntry | undefined = custom
+    ? { id: 'custom', source: 'handyrides', city: 'custom', fleet: custom.sc.meta.fleet, file: '', label: custom.name, ...entryStats(custom.sc) }
+    : indexEntry;
 
   useEffect(() => {
-    if (!entry) return;
+    if (custom) { setSc(custom.sc); setSelected(null); setError(''); setLog([]); return; }
+    if (!indexEntry) return;
     setSc(null); setSelected(null); setError(''); setLog([]);
-    loadScenario(entry.file).then(setSc).catch(e => setError(String(e.message || e)));
-  }, [entry?.file]);
+    loadScenario(indexEntry).then(setSc).catch(e => setError(String(e.message || e)));
+  }, [indexEntry?.id, custom]);
   const fleet = useMemo(() => (sc ? new Fleet(sc) : null), [sc]);
-  const isReport = sc?.meta.source === 'report';
+  const isReport = sc?.meta.source === 'report' || sc?.meta.source === 'handyrides';
   useEffect(() => { if (isReport) setFilters(f => ({ ...f, gender: 'any', age: 'all', childrenOnly: false })); }, [isReport]);
 
   useEffect(() => {
@@ -65,27 +80,32 @@ export default function App() {
     return () => cancelAnimationFrame(raf);
   }, [playing, speed]);
   const seek = (x: number) => { tRef.current = x; setT(x); };
-  const cityInfo = index?.cities[city];
+  const cityInfo = custom ? { name: 'Your HandyRides plan', center: custom.sc.meta.center!, zoom: 11 } : index?.cities[city];
+  const cityKeys = Object.keys(index?.cities ?? {}).filter(k => (index?.scenarios ?? []).some(s => s.source === source && s.city === k));
+  useEffect(() => { if (cityKeys.length && !cityKeys.includes(city)) setCity(cityKeys[0]); }, [source, index]);
   const fleets = [...new Set(options.map(o => o.fleet))].sort((a, b) => a - b);
   const years = [...new Set(options.map(o => o.year!).filter(Boolean))].sort();
 
   return (
     <div className="app">
       <header className="bar">
-        <div className="brand"><span className="dot" aria-hidden />{city === 'mercer' ? 'MercerMOVES' : 'MontcoMOVES'}</div>
+        <div className="brand"><span className="dot" aria-hidden />{custom ? 'HandyRides plan' : city === 'mercer' ? 'MercerMOVES' : city === 'atlanta' ? 'AtlantaMOVES' : 'MontcoMOVES'}</div>
         <nav>
           <button className={page === 'map' ? 'on' : ''} onClick={() => setPage('map')}>Live fleet</button>
           <button className={page === 'stats' ? 'on' : ''} onClick={() => setPage('stats')}>Results</button>
         </nav>
         <div className="scenario">
-          <label>Data <select value={source} onChange={e => setSource(e.target.value as Source)}>{(['report', 'synthetic'] as Source[]).map(s => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></label>
-          <label>County <select value={city} onChange={e => setCity(e.target.value)}>{Object.entries(index?.cities ?? {}).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}</select></label>
-          {source === 'report' ? (
+          {custom ? <><span className="pill">{custom.name}: {custom.sc.meta.fleet.toLocaleString()} cars</span><button className="linkbtn" onClick={() => setCustom(null)}>Close plan</button></> : <>
+          <label>Data <select value={source} onChange={e => setSource(e.target.value as Source)}>{(['report', 'handyrides', 'synthetic'] as Source[]).map(s => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></label>
+          <label>Area <select value={city} onChange={e => setCity(e.target.value)}>{cityKeys.map(k => <option key={k} value={k}>{index!.cities[k].name}</option>)}</select></label>
+          {source === 'handyrides' ? (
+            <label>Plan <select value={indexEntry?.id ?? ''} onChange={e => setPlanId(e.target.value)}>{options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
+          ) : source === 'report' ? (
             <label>Stage <select value={entry?.year ?? year} onChange={e => setYear(+e.target.value)}>{years.map(y => { const o = options.find(x => x.year === y)!; return <option key={y} value={y}>{y}: {o.stage}, {o.fleet.toLocaleString()} cars</option>; })}</select></label>
           ) : (<>
             <label>Day <select value={day} onChange={e => setDay(e.target.value)}>{DAYS.map(d => <option key={d}>{d}</option>)}</select></label>
             <label>Fleet <select value={fleetSize} onChange={e => setFleetSize(+e.target.value)}>{fleets.map(f => <option key={f} value={f}>{f.toLocaleString()} cars</option>)}</select></label>
-          </>)}
+          </>)}</>}
         </div>
       </header>
       {error && <div className="error">{error}</div>}
@@ -93,6 +113,7 @@ export default function App() {
         <main className="live">
           <aside className="rail">
             <Controls filters={filters} setFilters={setFilters} demographics={!isReport} />
+            <OpenPlan onLoad={(s, name) => { setCustom({ sc: s, name }); setPage('map'); }} />
             {sc && fleet && <CallRide sc={sc} fleet={fleet} t={t} pick={pick} setPick={setPick}
               onResult={(l) => { setLog(x => [l, ...x]); setVersion(v => v + 1); if (l.vehicle !== undefined) setSelected(l.vehicle); }} log={log} />}
           </aside>
@@ -108,4 +129,9 @@ export default function App() {
       )}
     </div>
   );
+}
+
+function entryStats(sc: Scenario) {
+  const s = sc.stats;
+  return { trips: s.trips, served_share: s.served_share, trips_per_vehicle: s.trips_per_vehicle, avo: s.avo, avg_wait_min: s.avg_wait_min, deadhead_share: s.deadhead_share };
 }
