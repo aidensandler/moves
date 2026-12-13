@@ -50,6 +50,15 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
 - Cars start and end the day at fleet depots: 1 to 4 per scenario, at the centres of where cars begin their day (k-means). Parked cars sit in rows in each depot lot.
 - Each car drives empty from its depot to its first pickup and back after its last drop-off. These legs are drawn only; the scenario statistics are unchanged.
 
+## Fleet plans: fewest cars at full satisfaction
+- Header **Fleet plan**:
+  - **Every rider, fewest cars** (default): also serves the riders the plan left unserved, each with a direct ride at the requested time.
+  - **Same riders, fewest cars**
+  - **As simulated**
+- Rides keep their promised pickup and drop-off times. Jobs (runs of loaded legs) go, in time order, to the nearest free car that can reach the pickup in time; a new car leaves the depot only when none can (`web/src/optimize.ts`).
+- Cars that are not needed stay in the depot. A car whose gap between rides covers the round trip plus 10 minutes waits at the depot.
+- The Results page reports both car counts.
+
 ## Cars on the roads
 - The simulation times trips from straight-line distance (1.2 x). To draw cars on actual roads, the app fetches road routes in the browser from OSRM (the public demo server at router.project-osrm.org by default).
   - What gets routed: the selected car's remaining route, a ride offer, and, at zoom 10.5 or closer, up to 120 moving cars in view.

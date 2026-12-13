@@ -16,6 +16,7 @@ import type { Offer } from './plan';
 import { carOverlay, offerOverlay } from './overlay';
 import { tripTypeBins } from './tripTypes';
 import { roads } from './roads';
+import { optimizeFleet, type FleetPlan } from './optimize';
 
 export interface RideLog { t: number; ok: boolean; text: string; vehicle?: number }
 
@@ -74,7 +75,19 @@ export default function App() {
     setSc(null); setSelected(null); setError(''); setLog([]);
     loadScenario(indexEntry).then(setSc).catch(e => setError(String(e.message || e)));
   }, [indexEntry?.id, custom]);
-  const fleet = useMemo(() => (sc ? new Fleet(sc) : null), [sc]);
+  // fleet plans: as simulated, or re-planned for the fewest cars (same riders, or every rider served on time)
+  const [planMode, setPlanMode] = useState<'all' | 'same' | 'sim'>('all');
+  const baseFleet = useMemo(() => (sc ? new Fleet(sc) : null), [sc]);
+  const plans = useMemo(() => {
+    if (!sc || !baseFleet) return null;
+    return { all: optimizeFleet(sc, baseFleet.depots, true), same: optimizeFleet(sc, baseFleet.depots, false) };
+  }, [sc, baseFleet]);
+  const shown = useMemo(() => {
+    if (!sc || !baseFleet) return null;
+    if (planMode === 'sim' || !plans) return { sc, fleet: baseFleet };
+    const p: FleetPlan = plans[planMode]; return { sc: p.sc, fleet: new Fleet(p.sc, baseFleet.depots) };
+  }, [sc, baseFleet, plans, planMode]);
+  const fleet = shown?.fleet ?? null; const view = shown?.sc ?? null;
   const isReport = sc?.meta.source === 'report' || sc?.meta.source === 'handyrides';
   useEffect(() => { if (isReport) setFilters(f => ({ ...f, gender: 'any', age: 'all', childrenOnly: false })); }, [isReport]);
 
@@ -91,11 +104,11 @@ export default function App() {
   }, [playing, speed]);
   const seek = (x: number) => { tRef.current = x; setT(x); };
   const tick = Math.floor(t / 20);
-  const types = useMemo(() => (sc ? tripTypeBins(sc) : null), [sc, version]);
+  const types = useMemo(() => (view ? tripTypeBins(view) : null), [view, version]);
   const overlay = useMemo(() => {
     if (!sc || !fleet) return null;
-    if (preview) { const s0 = fleet.at(preview.now)[preview.v]; return offerOverlay(sc, preview, s0.lat, s0.lon); }
-    return selected !== null ? carOverlay(sc, fleet, selected, t) : null;
+    if (preview) { const s0 = fleet.at(preview.now)[preview.v]; return offerOverlay(view!, preview, s0.lat, s0.lon); }
+    return selected !== null ? carOverlay(view!, fleet, selected, t) : null;
   }, [sc, fleet, preview, selected, tick, version, roadTick]);
   // brand follows the county being shown: MercerMOVES, MontgomeryMOVES, AtlantaMOVES
   const brandCity = custom ? 'HandyRides' : city === 'mercer' ? 'Mercer' : city === 'atlanta' ? 'Atlanta' : 'Montgomery';
@@ -118,6 +131,11 @@ export default function App() {
           <button className={page === 'stats' ? 'on' : ''} onClick={() => setPage('stats')}>Results</button>
         </nav>
         <div className="scenario">
+          <label>Fleet plan <select value={planMode} onChange={e => { setPlanMode(e.target.value as typeof planMode); setSelected(null); }}>
+            <option value="all">Every rider, fewest cars{plans ? ` (${plans.all.used.toLocaleString()})` : ''}</option>
+            <option value="same">Same riders, fewest cars{plans ? ` (${plans.same.used.toLocaleString()})` : ''}</option>
+            <option value="sim">As simulated{sc ? ` (${sc.meta.fleet.toLocaleString()})` : ''}</option>
+          </select></label>
           {custom ? <><span className="pill">{custom.name}: {custom.sc.meta.fleet.toLocaleString()} cars</span><button className="linkbtn" onClick={() => setCustom(null)}>Close plan</button></> : <>
           <label>Data <select value={source} onChange={e => setSource(e.target.value as Source)}>{(['report', 'handyrides', 'synthetic'] as Source[]).map(s => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></label>
           {source === 'handyrides' ? (
@@ -134,21 +152,21 @@ export default function App() {
       {page === 'map' ? (
         <main className="live">
           <aside className="rail">
-            {sc && fleet && <Departures sc={sc} fleet={fleet} t={t} version={version} onSelect={v => { setSelected(v); setPlaying(false); }} />}
-            {sc && fleet && <CallRide sc={sc} fleet={fleet} t={t} pick={pick} setPick={setPick} onPreview={o => { setPreview(o); if (o) { setPlaying(false); setSelected(o.v); } }}
+            {view && fleet && <Departures sc={view!} fleet={fleet} t={t} version={version} onSelect={v => { setSelected(v); setPlaying(false); }} />}
+            {view && fleet && <CallRide sc={view!} fleet={fleet} t={t} pick={pick} setPick={setPick} onPreview={o => { setPreview(o); if (o) { setPlaying(false); setSelected(o.v); } }}
               onResult={(l) => { setLog(x => [l, ...x]); setVersion(v => v + 1); if (l.vehicle !== undefined) { setSelected(l.vehicle); setFollow(true); } }} log={log} />}
             <Controls filters={filters} setFilters={setFilters} demographics={!isReport} />
             <OpenPlan onLoad={(s, name) => { setCustom({ sc: s, name }); setPage('map'); }} />
           </aside>
           <section className="mapwrap">
-            {sc && fleet && cityInfo ? <MapView sc={sc} fleet={fleet} t={t} filters={filters} selected={selected} onSelect={setSelected}
+            {view && fleet && cityInfo ? <MapView sc={view!} fleet={fleet} t={t} filters={filters} selected={selected} onSelect={setSelected}
               pick={pick} setPick={setPick} version={version} center={cityInfo.center} zoom={cityInfo.zoom} overlay={overlay} follow={follow} fitKey={preview ? `offer-${preview.v}-${Math.round(preview.pickT)}` : selected !== null ? `car-${selected}-${version}` : ''} /> : !error && <div className="loading">Loading…</div>}
-            {sc && types && <Timeline t={t} seek={seek} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} busy={sc.stats.vehicles_busy_5min} fleet={sc.meta.fleet} types={types} />}
-            {sc && fleet && selected !== null && <VehiclePanel sc={sc} fleet={fleet} v={selected} t={t} onClose={() => { setSelected(null); setFollow(false); }} follow={follow} setFollow={setFollow} />}
+            {view && types && <Timeline t={t} seek={seek} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} busy={busyOf(fleet!)} fleet={view!.meta.fleet} types={types} />}
+            {view && fleet && selected !== null && <VehiclePanel sc={view!} fleet={fleet} v={selected} t={t} onClose={() => { setSelected(null); setFollow(false); }} follow={follow} setFollow={setFollow} />}
           </section>
         </main>
       ) : (
-        sc && entry && index ? <StatsPage sc={sc} entry={entry} index={index} log={log} /> : <div className="loading">Loading results…</div>
+        sc && entry && index ? <StatsPage sc={sc} entry={entry} index={index} log={log} plans={plans} /> : <div className="loading">Loading results…</div>
       )}
     </div>
   );
@@ -157,4 +175,20 @@ export default function App() {
 function entryStats(sc: Scenario) {
   const s = sc.stats;
   return { trips: s.trips, served_share: s.served_share, trips_per_vehicle: s.trips_per_vehicle, avo: s.avo, avg_wait_min: s.avg_wait_min, deadhead_share: s.deadhead_share };
+}
+
+/** cars away from the depot in each 5-minute block (for the dock's "cars busy" count) */
+const busyCache = new WeakMap<Fleet, number[]>();
+function busyOf(f: Fleet): number[] {
+  const c = busyCache.get(f); if (c) return c;
+  const b = new Array(288).fill(0);
+  f.byVeh.forEach(ls => {
+    if (ls.length < 2) return; const la = ls[0][3], lo = ls[0][4]; const home = (x: number, y: number) => Math.abs(x - la) + Math.abs(y - lo) < 1e-6;
+    let out = -1;
+    for (const l of ls) {
+      if (home(l[3], l[4]) && out < 0) out = l[1];                                     // leaves the depot
+      if (home(l[5], l[6]) && out >= 0) { for (let s = Math.max(0, Math.floor(out / 300)); s <= Math.min(287, Math.floor(l[2] / 300)); s++) b[s]++; out = -1; }   // back at the depot
+    }
+  });
+  busyCache.set(f, b); return b;
 }

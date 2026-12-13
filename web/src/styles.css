@@ -176,3 +176,4 @@ figcaption { font-weight:900; font-size:1.25rem; margin-bottom:6px; }
 .picking .depot { pointer-events:none; }
 .figsub { display:block; font:500 .85rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; color:var(--sub); margin-top:2px; }
 figure.wide { margin-bottom:20px; }
+.kpis dd small { display:block; font:500 .82rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; color:var(--sub); margin-top:3px; line-height:1.3; }

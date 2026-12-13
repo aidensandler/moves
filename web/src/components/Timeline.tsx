@@ -17,7 +17,7 @@ export default function Timeline({ t, seek, playing, setPlaying, speed, setSpeed
   return (
     <div className="timeline">
       <button className="play" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
-      <div className="clock"><Flap text={clock(t)} len={8} size="m" /><span>{busyNow} of {fleet.toLocaleString()} cars busy</span></div>
+      <div className="clock"><Flap text={clock(t)} len={8} size="m" /><span>{busyNow} of {fleet.toLocaleString()} cars out of the depot</span></div>
       <div className="track">
         <div className="chart-title">Trip origins by 5-minute block<span>{nowCount} now</span></div>
         <div className="yaxis"><span>{top.toLocaleString()}</span><span>{(top / 2).toLocaleString()}</span><span>0</span></div>

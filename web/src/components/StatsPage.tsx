@@ -6,8 +6,10 @@ import type { RideLog } from '../App';
 import Sensitivity from './Sensitivity';
 import SchoolSavings from './SchoolSavings';
 import TripTypeChart from './TripTypeChart';
+import FleetSize from './FleetSize';
+import type { FleetPlan } from '../optimize';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; entry: IndexEntry; index: DataIndex; log: RideLog[] }) {
+export default function StatsPage({ sc, entry, index, log, plans }: { sc: Scenario; entry: IndexEntry; index: DataIndex; log: RideLog[]; plans: { all: FleetPlan; same: FleetPlan } | null }) {
   const s = sc.stats; const p = sc.meta.params; const fleet = sc.meta.fleet; const rep = entry.source === 'report';
   const rows = index.scenarios.filter(r => r.source === entry.source && r.city === entry.city);
   const cityName = index.cities[entry.city]?.name ?? 'Your HandyRides plan'; const hr = entry.source === 'handyrides'; const FLEETS = [...new Set(rows.map(r => r.fleet))].sort((a, b) => a - b);
@@ -32,6 +34,7 @@ export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; ent
       {hr ? <p className="lede">Cars carry up to {p.capacity} riders at {p.speed_mph} mph. Grouping, walk and time-window settings are those used in HandyRides; miles are 1.2 times straight-line distance, as HandyRides counts them. Waits compare each rider's pickup with the requested time in the BoB, so a negative wait is an early pickup inside the rider's window.</p> :
       <p className="lede">Cars carry up to {p.capacity} riders at {p.speed_mph} mph, wait up to {p.window_min} minutes to group riders leaving the same {p.cell_mi}-mile kiosk area, allow {Math.round(p.circuity * 100)}% extra ride distance for sharing, and spend {p.dwell_s} seconds at each stop. A group the nearest car cannot reach within {p.max_wait_min} minutes is not served.</p>}
       <dl className="kpis">{kpi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <FleetSize sc={sc} plans={plans} />
       <TripTypeChart sc={sc} />
       <div className="charts">
         <figure><figcaption>Trips requested and served by hour</figcaption>
