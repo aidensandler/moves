@@ -9,7 +9,11 @@ import VehiclePanel from './components/VehiclePanel';
 import CallRide, { type PickMode } from './components/CallRide';
 import StatsPage from './components/StatsPage';
 import OpenPlan from './components/OpenPlan';
+import Logo from './components/Logo';
+import Departures from './components/Departures';
 import { scenarioFromHandyRides } from './handyrides';
+import type { Offer } from './plan';
+import { carOverlay, offerOverlay } from './overlay';
 
 export interface RideLog { t: number; ok: boolean; text: string; vehicle?: number }
 
@@ -46,6 +50,8 @@ export default function App() {
   const [pick, setPick] = useState<PickMode>({ mode: 'none' });
   const [log, setLog] = useState<RideLog[]>([]);
   const [version, setVersion] = useState(0);
+  const [preview, setPreview] = useState<Offer | null>(null);
+  const [follow, setFollow] = useState(false);
   const tRef = useRef(t);
 
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/index.json`).then(r => r.json()).then(setIndex).catch(() => setError('Could not load data/index.json')); }, []);
@@ -80,6 +86,15 @@ export default function App() {
     return () => cancelAnimationFrame(raf);
   }, [playing, speed]);
   const seek = (x: number) => { tRef.current = x; setT(x); };
+  const tick = Math.floor(t / 20);
+  const overlay = useMemo(() => {
+    if (!sc || !fleet) return null;
+    if (preview) { const s0 = fleet.at(preview.now)[preview.v]; return offerOverlay(sc, preview, s0.lat, s0.lon); }
+    return selected !== null ? carOverlay(sc, fleet, selected, t) : null;
+  }, [sc, fleet, preview, selected, tick, version]);
+  // brand follows the county being shown: MercerMOVES, MontgomeryMOVES, AtlantaMOVES
+  const brandCity = custom ? 'HandyRides' : city === 'mercer' ? 'Mercer' : city === 'atlanta' ? 'Atlanta' : 'Montgomery';
+  useEffect(() => { document.title = `${brandCity}MOVES: shared rides`; }, [brandCity]);
   const cityInfo = custom ? { name: 'Your HandyRides plan', center: custom.sc.meta.center!, zoom: 11 } : index?.cities[city];
   const cityKeys = Object.keys(index?.cities ?? {}).filter(k => (index?.scenarios ?? []).some(s => s.source === source && s.city === k));
   useEffect(() => { if (cityKeys.length && !cityKeys.includes(city)) setCity(cityKeys[0]); }, [source, index]);
@@ -89,7 +104,10 @@ export default function App() {
   return (
     <div className="app">
       <header className="bar">
-        <div className="brand"><span className="dot" aria-hidden />{custom ? 'HandyRides plan' : city === 'mercer' ? 'MercerMOVES' : city === 'atlanta' ? 'AtlantaMOVES' : 'MontcoMOVES'}</div>
+        <div className="brand"><Logo label={`${brandCity}MOVES logo`} />{brandCity}MOVES</div>
+        {!custom && <div className="county" role="group" aria-label="County">
+          {cityKeys.map(k => <button key={k} className={city === k ? 'on' : ''} onClick={() => setCity(k)}>{k === 'mercer' ? 'Mercer' : k === 'montgomery' ? 'Montgomery' : 'Atlanta'}</button>)}
+        </div>}
         <nav>
           <button className={page === 'map' ? 'on' : ''} onClick={() => setPage('map')}>Live fleet</button>
           <button className={page === 'stats' ? 'on' : ''} onClick={() => setPage('stats')}>Results</button>
@@ -97,7 +115,6 @@ export default function App() {
         <div className="scenario">
           {custom ? <><span className="pill">{custom.name}: {custom.sc.meta.fleet.toLocaleString()} cars</span><button className="linkbtn" onClick={() => setCustom(null)}>Close plan</button></> : <>
           <label>Data <select value={source} onChange={e => setSource(e.target.value as Source)}>{(['report', 'handyrides', 'synthetic'] as Source[]).map(s => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></label>
-          <label>Area <select value={city} onChange={e => setCity(e.target.value)}>{cityKeys.map(k => <option key={k} value={k}>{index!.cities[k].name}</option>)}</select></label>
           {source === 'handyrides' ? (
             <label>Plan <select value={indexEntry?.id ?? ''} onChange={e => setPlanId(e.target.value)}>{options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
           ) : source === 'report' ? (
@@ -112,16 +129,17 @@ export default function App() {
       {page === 'map' ? (
         <main className="live">
           <aside className="rail">
+            {sc && fleet && <Departures sc={sc} fleet={fleet} t={t} version={version} onSelect={v => { setSelected(v); setPlaying(false); }} />}
+            {sc && fleet && <CallRide sc={sc} fleet={fleet} t={t} pick={pick} setPick={setPick} onPreview={o => { setPreview(o); if (o) { setPlaying(false); setSelected(o.v); } }}
+              onResult={(l) => { setLog(x => [l, ...x]); setVersion(v => v + 1); if (l.vehicle !== undefined) { setSelected(l.vehicle); setFollow(true); } }} log={log} />}
             <Controls filters={filters} setFilters={setFilters} demographics={!isReport} />
             <OpenPlan onLoad={(s, name) => { setCustom({ sc: s, name }); setPage('map'); }} />
-            {sc && fleet && <CallRide sc={sc} fleet={fleet} t={t} pick={pick} setPick={setPick}
-              onResult={(l) => { setLog(x => [l, ...x]); setVersion(v => v + 1); if (l.vehicle !== undefined) setSelected(l.vehicle); }} log={log} />}
           </aside>
           <section className="mapwrap">
             {sc && fleet && cityInfo ? <MapView sc={sc} fleet={fleet} t={t} filters={filters} selected={selected} onSelect={setSelected}
-              pick={pick} setPick={setPick} version={version} center={cityInfo.center} zoom={cityInfo.zoom} /> : !error && <div className="loading">Loading…</div>}
+              pick={pick} setPick={setPick} version={version} center={cityInfo.center} zoom={cityInfo.zoom} overlay={overlay} follow={follow} fitKey={preview ? `offer-${preview.v}-${Math.round(preview.pickT)}` : selected !== null ? `car-${selected}-${version}` : ''} /> : !error && <div className="loading">Loading…</div>}
             {sc && <Timeline t={t} seek={seek} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} busy={sc.stats.vehicles_busy_5min} fleet={sc.meta.fleet} />}
-            {sc && fleet && selected !== null && <VehiclePanel sc={sc} fleet={fleet} v={selected} t={t} onClose={() => setSelected(null)} />}
+            {sc && fleet && selected !== null && <VehiclePanel sc={sc} fleet={fleet} v={selected} t={t} onClose={() => { setSelected(null); setFollow(false); }} follow={follow} setFollow={setFollow} />}
           </section>
         </main>
       ) : (

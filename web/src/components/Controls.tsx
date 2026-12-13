@@ -2,8 +2,8 @@ import type { Filters } from '../types';
 export default function Controls({ filters: f, setFilters, demographics }: { filters: Filters; setFilters: (f: Filters) => void; demographics: boolean }) {
   const set = (p: Partial<Filters>) => setFilters({ ...f, ...p });
   return (
-    <section className="panel">
-      <h2>Show cars carrying</h2>
+    <details className="panel">
+      <summary>Show cars carrying</summary>
       {!demographics && <p className="muted">The 2020 MOVES data has no ages or genders, so these scenarios filter by riders on board only.</p>}
       <label className="row">Riders' age
         <select disabled={!demographics} value={f.age} onChange={e => set({ age: e.target.value as Filters['age'] })}>
@@ -20,6 +20,6 @@ export default function Controls({ filters: f, setFilters, demographics }: { fil
           to <input aria-label="Maximum riders" type="number" min={0} max={7} value={f.occMax} onChange={e => set({ occMax: Math.max(+e.target.value, f.occMin) })} />
         </span></div>
       <label className="check"><input type="checkbox" checked={f.showIdle} onChange={e => set({ showIdle: e.target.checked })} />Include empty cars</label>
-    </section>
+    </details>
   );
 }

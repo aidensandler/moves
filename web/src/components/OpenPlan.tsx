@@ -14,8 +14,8 @@ export default function OpenPlan({ onLoad }: { onLoad: (s: Scenario, name: strin
     } catch (e) { setErr(String((e as Error).message || e)); } finally { setBusy(false); }
   };
   return (
-    <section className="panel">
-      <h2>Open a HandyRides plan</h2>
+    <details className="panel">
+      <summary>Open a HandyRides plan</summary>
       <p className="muted">In HandyRides, run Search Fleet Size + Draw, then Export VOP_LONG.csv.</p>
       <label className="row">VOP_LONG.csv<input type="file" accept=".csv" onChange={e => setVop(e.target.files?.[0] ?? null)} /></label>
       <label className="row">BoB CSV (optional)<input type="file" accept=".csv" onChange={e => setBob(e.target.files?.[0] ?? null)} /></label>
@@ -23,6 +23,6 @@ export default function OpenPlan({ onLoad }: { onLoad: (s: Scenario, name: strin
       <label className="row">Speed (mph)<input type="number" min={5} max={40} value={mph} onChange={e => setMph(+e.target.value)} /></label>
       <div className="buttons"><button className="primary" disabled={!vop || busy} onClick={go}>{busy ? 'Reading…' : 'Show plan'}</button></div>
       {err && <p className="err">{err}</p>}
-    </section>
+    </details>
   );
 }

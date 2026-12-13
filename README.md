@@ -1,4 +1,4 @@
-# MercerMOVES and MontcoMOVES app (ORF 467 final project, Team 12)
+# [City]MOVES: shared rides for Mercer and Montgomery (ORF 467 final project, Team 12)
 
 A synthetic shared-ride service for the Lower Montgomery County ODD: Lower Merion, Upper Merion, Norristown, Colonial, Wissahickon,
 Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts. Its TAM is 720,628 person-trips/day with both ends in the ODD and at least 0.5 mi.
@@ -25,6 +25,27 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
     Course samples: Mercer BoB_1000CH_HR needs 47 cars; South Atlanta BoB_Atl_26k_1k needs 19 and BoB_Atl_26k_5k needs 70. (BoB_5000CH_HR stalls in HandyRides' fleet search and is left out.)
   - `sim/handyrides/run_handyrides.py` drives HandyRides headlessly. `sim/handyrides/package_hr.py` adds the exports to `web/public/data`.
 - **2026 synthetic population:** the tiered children → seniors → commuters books for every day and fleet size, simulated with `sim/vop.py`. Age, gender and children-only filters work here.
+
+## Look and map
+- [City]MOVES identity: the name follows the county shown (MercerMOVES, MontgomeryMOVES, AtlantaMOVES). Princeton orange and black school-bus livery, with a bus-front logo that also serves as the browser-tab icon.
+- Station-style split-flap boards are the signature element:
+  - a live **Next departures** board (time, car, riders boarding, destination); click a row to open that car;
+  - the clock in the time dock;
+  - the car number at the top of the car inspector.
+- Fonts: Big Shoulders Display (all caps) for signage, Barlow for text. Both are self-hosted through `@fontsource`, so the site makes no Google Fonts request.
+- Basemap switch: **Satellite** (Esri World Imagery with Esri road and place-name overlays) or **Streets** (CARTO Voyager).
+- County switch (Mercer / Montgomery, plus Atlanta for the HandyRides course samples) in the header.
+
+## Live fleet: car inspector and ride calling
+- **Click a car** to see its status, seats taken, next stop and riders so far today. The panel shows:
+  - Every rider on board and waiting to board: name, age and gender (synthetic data) or P(AV) (report data), origin and destination, pickup and drop-off times, wait, and a **detour score** (time on board compared with driving straight there).
+  - The car's remaining route on the map, with numbered stops (yellow pick up, white drop off). **Follow on map** keeps the car centred.
+- **Call or schedule a ride** (now or later today) with a party size and the detour you'll accept. The app searches the 40 nearest cars and tries every way to fit your pickup and drop-off into each one's remaining stops. It picks the best option that:
+  - keeps you within your wait and detour limits;
+  - never picks up an already-booked rider more than 5 minutes late;
+  - keeps every rider within their own detour allowance;
+  - respects the seats and the children-only rule.
+- **The offer** shows the car's current route (dashed gray) and the new route through your stops (pink), your pickup and drop-off times, who you'd share with, and which riders would be delayed. Confirming reroutes the car live. If no car fits, the app says why (for example, every nearby car is on a children-only school run).
 
 ## Pieces
 - `sim/bob_tiers.py`: builds the Book of Business for each day (Mon–Sun) and fleet (20 / 200 / 500 / 2,000 cars, about 50 trips per car).

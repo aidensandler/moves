@@ -1,66 +1,129 @@
-import { useEffect, useRef } from 'react';
-import maplibregl, { type GeoJSONSource } from 'maplibre-gl';
+import { useEffect, useRef, useState } from 'react';
+import maplibregl, { type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import type { Filters, Scenario } from '../types';
 import { Fleet, matches, rideClass } from '../fleet';
 import type { PickMode } from './CallRide';
+import type { Overlay } from '../overlay';
 
-const STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
-const COLOR: Record<string, string> = { idle: '#8E99A8', child: '#F2B705', senior: '#1F8A8A', adult: '#3D4E9A', you: '#D6336C',
-  occ1: '#9DB7D5', occ2: '#4A7FB8', occ3: '#1F4E8C', occ4: '#F2B705' };
+// Satellite: Esri World Imagery with Esri's road and place-name overlays; Streets: CARTO Voyager.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const SATELLITE: StyleSpecification = {
+  version: 8,
+  sources: {
+    sat: { type: 'raster', tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`], tileSize: 256, maxzoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' },
+    roads: { type: 'raster', tiles: [`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`], tileSize: 256, maxzoom: 19, attribution: 'Roads © Esri' },
+    places: { type: 'raster', tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`], tileSize: 256, maxzoom: 19 },
+  },
+  layers: [
+    { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-brightness-max': 0.78, 'raster-saturation': -0.25, 'raster-contrast': 0.05 } },
+    { id: 'roads', type: 'raster', source: 'roads', paint: { 'raster-opacity': 0.85 } },
+    { id: 'places', type: 'raster', source: 'places', paint: { 'raster-opacity': 0.9 } },
+  ],
+};
+const STREETS = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+// rider colours: yellow children (and full cars), teal seniors, blue adults, red your ride
+const COLOR: Record<string, string> = { idle: '#B9C1C9', child: '#FFC20E', senior: '#00B39A', adult: '#2F7BF5', you: '#E2231A',
+  occ1: '#9CCBFF', occ2: '#4C95FF', occ3: '#1D5FD6', occ4: '#FFC20E' };
 const KEY_SYN = [['child', 'Children-only ride'], ['senior', 'Ride with a senior'], ['adult', 'Adult riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
 const KEY_REP = [['occ1', '1 rider'], ['occ2', '2 riders'], ['occ3', '3 riders'], ['occ4', '4 or more riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
 
-interface Props { sc: Scenario; fleet: Fleet; t: number; filters: Filters; selected: number | null; onSelect: (v: number | null) => void; pick: PickMode; setPick: (p: PickMode) => void; version: number; center: [number, number]; zoom: number }
+interface Props { sc: Scenario; fleet: Fleet; t: number; filters: Filters; selected: number | null; onSelect: (v: number | null) => void; pick: PickMode; setPick: (p: PickMode) => void;
+  version: number; center: [number, number]; zoom: number; overlay: Overlay | null; follow: boolean; fitKey: string }
 
-export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom }: Props) {
-  const el = useRef<HTMLDivElement>(null); const map = useRef<maplibregl.Map | null>(null); const ready = useRef(false);
+function addAppLayers(m: maplibregl.Map) {
+  const empty = { type: 'FeatureCollection' as const, features: [] };
+  if (!m.getSource('routes')) m.addSource('routes', { type: 'geojson', data: empty });
+  if (!m.getSource('cars')) m.addSource('cars', { type: 'geojson', data: empty });
+  if (!m.getLayer('route-casing')) m.addLayer({ id: 'route-casing', type: 'line', source: 'routes', filter: ['!=', ['get', 'kind'], 'old'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#000', 'line-width': 9 } });
+  if (!m.getLayer('route-old')) m.addLayer({ id: 'route-old', type: 'line', source: 'routes', filter: ['==', ['get', 'kind'], 'old'], layout: { 'line-cap': 'round' },
+    paint: { 'line-color': '#FFFFFF', 'line-width': 3, 'line-dasharray': [1.4, 1.4] } });
+  if (!m.getLayer('route')) m.addLayer({ id: 'route', type: 'line', source: 'routes', filter: ['!=', ['get', 'kind'], 'old'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': ['match', ['get', 'kind'], 'new', '#E2231A', '#FFC20E'], 'line-width': 5 } });
+  if (!m.getLayer('cars')) m.addLayer({ id: 'cars', type: 'circle', source: 'cars', paint: {
+    'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['get', 'occ'], 0, 3.2, 1, 5, 7, 10],
+    'circle-stroke-color': ['case', ['get', 'sel'], '#FFFFFF', '#000000'], 'circle-stroke-width': ['case', ['get', 'sel'], 3.5, 1.5] } });
+}
+
+export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom, overlay, follow, fitKey }: Props) {
+  const el = useRef<HTMLDivElement>(null); const map = useRef<maplibregl.Map | null>(null);
+  const [styleTick, setStyleTick] = useState(0); const [base, setBase] = useState<'satellite' | 'streets'>('satellite');
+  const markers = useRef<maplibregl.Marker[]>([]); const pins = useRef<maplibregl.Marker[]>([]);
   const pickRef = useRef(pick); pickRef.current = pick;
+  const ok = () => !!map.current && !!map.current.getSource('cars');
   useEffect(() => {
-    const m = new maplibregl.Map({ container: el.current!, style: STYLE, center, zoom, attributionControl: { compact: true } });
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    m.on('load', () => {
-      m.addSource('cars', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      m.addSource('pins', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      m.addLayer({ id: 'cars', type: 'circle', source: 'cars', paint: {
-        'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['get', 'occ'], 0, 3.5, 1, 5, 7, 10],
-        'circle-stroke-color': ['case', ['get', 'sel'], '#1C2430', '#ffffff'], 'circle-stroke-width': ['case', ['get', 'sel'], 3, 1] } });
-      m.addLayer({ id: 'pins', type: 'circle', source: 'pins', paint: { 'circle-radius': 7, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      m.addLayer({ id: 'pin-labels', type: 'symbol', source: 'pins', layout: { 'text-field': ['get', 'label'], 'text-offset': [0, 1.4], 'text-size': 12, 'text-font': ['Open Sans Semibold'] }, paint: { 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-      m.on('click', 'cars', e => { if (pickRef.current.mode !== 'none') return; const f = e.features?.[0]; if (f) onSelect(f.properties!.v as number); });
-      m.on('mouseenter', 'cars', () => (m.getCanvas().style.cursor = 'pointer')); m.on('mouseleave', 'cars', () => (m.getCanvas().style.cursor = ''));
-      m.on('click', e => {
-        const p = pickRef.current;
-        if (p.mode === 'origin') setPick({ ...p, mode: 'dest', origin: [e.lngLat.lat, e.lngLat.lng] });
-        else if (p.mode === 'dest') setPick({ ...p, mode: 'ready', dest: [e.lngLat.lat, e.lngLat.lng] });
-      });
-      ready.current = true;
+    const m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, attributionControl: { compact: true } });
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+    // app layers are re-added whenever a basemap style finishes loading
+    m.on('style.load', () => { addAppLayers(m); setStyleTick(x => x + 1); });
+    m.on('click', 'cars', e => { if (pickRef.current.mode !== 'none') return; const f = e.features?.[0]; if (f) onSelect(f.properties!.v as number); });
+    m.on('mouseenter', 'cars', () => (m.getCanvas().style.cursor = 'pointer')); m.on('mouseleave', 'cars', () => (m.getCanvas().style.cursor = ''));
+    m.on('click', e => {
+      const p = pickRef.current;
+      if (p.mode === 'origin') setPick({ ...p, mode: 'dest', origin: [e.lngLat.lat, e.lngLat.lng] });
+      else if (p.mode === 'dest') setPick({ ...p, mode: 'ready', dest: [e.lngLat.lat, e.lngLat.lng] });
     });
-    map.current = m;
-    return () => { m.remove(); map.current = null; ready.current = false; };
+    map.current = m; (window as unknown as { __mmap: maplibregl.Map }).__mmap = m;   // handy for scripted checks
+    return () => { m.remove(); map.current = null; };
   }, []);
+  const firstBase = useRef(true);
+  useEffect(() => { if (firstBase.current) { firstBase.current = false; return; } map.current?.setStyle(base === 'satellite' ? SATELLITE : STREETS); }, [base]);
+  useEffect(() => { map.current?.flyTo({ center, zoom, duration: 800 }); }, [center[0], center[1], zoom]);
+  // cars
   useEffect(() => {
-    const m = map.current; if (!m || !ready.current) return;
+    if (!ok()) return;
     const feats = fleet.at(t).filter(s => !isNaN(s.lat) && matches(s, filters, sc)).map(s => ({
       type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [s.lon, s.lat] },
       properties: { v: s.v, occ: s.riders.length, color: COLOR[rideClass(s, sc)], sel: s.v === selected } }));
-    (m.getSource('cars') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: feats });
-  }, [t, filters, selected, fleet, sc, version]);
-  useEffect(() => { map.current?.flyTo({ center, zoom, duration: 800 }); }, [center[0], center[1], zoom]);
+    (map.current!.getSource('cars') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
+  }, [t, filters, selected, fleet, sc, version, styleTick]);
+  // route lines and numbered stop discs
   useEffect(() => {
-    const m = map.current; if (!m || !ready.current) return;
-    const f: GeoJSON.Feature[] = [];
-    if (pick.origin) f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [pick.origin[1], pick.origin[0]] }, properties: { color: '#D6336C', label: 'Pickup' } });
-    if (pick.dest) f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [pick.dest[1], pick.dest[0]] }, properties: { color: '#1C2430', label: 'Drop-off' } });
-    (m.getSource('pins') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: f });
+    if (!ok()) return; const m = map.current!;
+    const f = (overlay?.lines ?? []).filter(l => l.coords.length > 1).map(l => ({ type: 'Feature' as const, geometry: { type: 'LineString' as const, coordinates: l.coords }, properties: { kind: l.kind } }));
+    (m.getSource('routes') as GeoJSONSource).setData({ type: 'FeatureCollection', features: f });
+    markers.current.forEach(x => x.remove()); markers.current = [];
+    for (const st of overlay?.stops ?? []) {
+      const d = document.createElement('div'); d.className = `stop stop-${st.kind}`; d.textContent = String(st.n); d.title = st.title;
+      markers.current.push(new maplibregl.Marker({ element: d }).setLngLat([st.lon, st.lat]).addTo(m));
+    }
+  }, [overlay, styleTick]);
+  // pickup and drop-off pins while a ride is being set up
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    pins.current.forEach(x => x.remove()); pins.current = [];
+    const add = (ll: [number, number] | undefined, cls: string, txt: string) => {
+      if (!ll) return; const d = document.createElement('div'); d.className = `pin ${cls}`; d.textContent = txt;
+      pins.current.push(new maplibregl.Marker({ element: d, anchor: 'bottom' }).setLngLat([ll[1], ll[0]]).addTo(m));
+    };
+    if (!overlay?.stops.some(st => st.kind === 'you')) { add(pick.origin, 'pin-o', 'Pickup'); add(pick.dest, 'pin-d', 'Drop-off'); }
     m.getCanvas().style.cursor = pick.mode === 'origin' || pick.mode === 'dest' ? 'crosshair' : '';
-  }, [pick]);
+    m.getContainer().classList.toggle('picking', pick.mode === 'origin' || pick.mode === 'dest');   // let clicks pass through stop discs
+  }, [pick, overlay]);
+  // zoom to a newly selected car's route or a new ride offer, leaving room for the side panel
+  useEffect(() => {
+    const m = map.current; if (!m || !fitKey || !overlay) return;
+    const pts = [...overlay.lines.flatMap(l => l.coords), ...overlay.stops.map(s => [s.lon, s.lat] as [number, number])].filter(p => !isNaN(p[0]));
+    if (!pts.length) return;
+    const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
+    m.fitBounds(b, { padding: { top: 90, bottom: 140, left: 360, right: 510 }, maxZoom: 15, duration: 900 });
+  }, [fitKey]);
+  // keep the selected car in view
+  useEffect(() => {
+    const m = map.current; if (!m || !follow || selected === null) return;
+    const s = fleet.at(t)[selected]; if (!isNaN(s.lat)) m.easeTo({ center: [s.lon, s.lat], duration: 300 });
+  }, [t, follow, selected]);
   return (
     <>
       <div ref={el} className="map" />
+      <div className="basemap" role="group" aria-label="Basemap">
+        <button className={base === 'satellite' ? 'on' : ''} onClick={() => setBase('satellite')}>Satellite</button>
+        <button className={base === 'streets' ? 'on' : ''} onClick={() => setBase('streets')}>Streets</button>
+      </div>
       <div className="legend" aria-label="Map key">
         {(sc.meta.source === 'report' || sc.meta.source === 'handyrides' ? KEY_REP : KEY_SYN).map(([k, l]) =>
           <span key={k}><i style={{ background: COLOR[k] }} />{l}</span>)}
-        <span className="hint">Larger dot = more riders. Click a car to see who is on board.</span>
+        <span className="hint">Bigger dot, more riders. Click a car to see who is on board.</span>
       </div>
     </>
   );

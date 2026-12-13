@@ -1,5 +1,7 @@
 import type { Leg, Scenario, VehicleState, Filters } from './types';
 
+export interface RiderInfo { pickT: number; pLat: number; pLon: number; dropT: number; dLat: number; dLon: number }
+
 export class Fleet {
   byVeh: Leg[][]; n: number;
   constructor(public sc: Scenario) {
@@ -30,7 +32,35 @@ export class Fleet {
   }
   /** Schedule of one vehicle from time t onwards. */
   upcoming(v: number, t: number, max = 6): Leg[] { return this.byVeh[v].filter(l => l[2] >= t).slice(0, max); }
-  add(l: Leg) { this.byVeh[l[0]].push(l); this.byVeh[l[0]].sort((a, b) => a[1] - b[1]); }
+  add(l: Leg) { this.byVeh[l[0]].push(l); this.byVeh[l[0]].sort((a, b) => a[1] - b[1]); this.info.delete(l[0]); }
+  private info = new Map<number, Map<number, RiderInfo>>();
+  /** For every rider a vehicle carries: where and when it picks them up and drops them off (read from its legs). */
+  riderInfo(v: number): Map<number, RiderInfo> {
+    let m = this.info.get(v);
+    if (m) return m;
+    m = new Map();
+    for (const l of this.byVeh[v]) {
+      if (!l[7]) continue;
+      for (const r of l[8]) {
+        const x = m.get(r);
+        if (!x) m.set(r, { pickT: l[1], pLat: l[3], pLon: l[4], dropT: l[2], dLat: l[5], dLon: l[6] });
+        else if (l[2] >= x.dropT) { x.dropT = l[2]; x.dLat = l[5]; x.dLon = l[6]; }
+      }
+    }
+    this.info.set(v, m); return m;
+  }
+  /** Keep a vehicle's day up to time t (cutting the leg in progress) and replace the rest with new legs. */
+  replaceFuture(v: number, t: number, legs: Leg[]) {
+    const keep: Leg[] = [];
+    for (const l of this.byVeh[v]) {
+      if (l[2] <= t) keep.push(l);
+      else if (l[1] < t) {
+        const f = (t - l[1]) / Math.max(l[2] - l[1], 1);
+        keep.push([v, l[1], Math.round(t), l[3], l[4], l[3] + (l[5] - l[3]) * f, l[4] + (l[6] - l[4]) * f, l[7], l[8]]);
+      }
+    }
+    this.byVeh[v] = [...keep, ...legs].sort((a, b) => a[1] - b[1]); this.info.delete(v);
+  }
 }
 
 export function matches(s: VehicleState, f: Filters, sc: Scenario): boolean {
