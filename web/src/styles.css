@@ -172,3 +172,7 @@ figcaption { font-weight:900; font-size:1.25rem; margin-bottom:6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .flap { animation:none; } }
 .picking .stop, .picking .pin { pointer-events:none; }
+.depot { background:var(--black); color:var(--bus); font:900 13px 'Big Shoulders Display',sans-serif; text-transform:uppercase; letter-spacing:.08em; padding:3px 9px; border:2px solid var(--bus); border-radius:var(--r-ctl); box-shadow:0 2px 0 rgba(0,0,0,.4); pointer-events:auto; }
+.picking .depot { pointer-events:none; }
+.figsub { display:block; font:500 .85rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; color:var(--sub); margin-top:2px; }
+figure.wide { margin-bottom:20px; }

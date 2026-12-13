@@ -33,7 +33,7 @@ class RoadRouter {
     if (this.busy || !this.queue.length || this.disabled) return;
     this.busy = true;
     const wait = Math.max(0, this.last + 1050 - Date.now()); if (wait) await new Promise(r => setTimeout(r, wait));
-    this.queue.sort((x, y) => y.pri - x.pri); const batch = this.queue.splice(0, 12);
+    this.queue.sort((x, y) => y.pri - x.pri); const batch = this.queue.splice(0, 25);
     // chain the legs a1->b1->a2->b2...; the connector legs b_i->a_{i+1} are ignored
     const pts: [number, number][] = []; batch.forEach(q => { pts.push(q.a, q.b); });
     const url = `${ROUTER}/route/v1/driving/${pts.map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(';')}?overview=false&steps=true&geometries=geojson`;

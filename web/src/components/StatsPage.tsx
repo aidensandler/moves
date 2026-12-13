@@ -5,6 +5,7 @@ import { DAYS, SOURCE_LABEL, TIER } from '../types';
 import type { RideLog } from '../App';
 import Sensitivity from './Sensitivity';
 import SchoolSavings from './SchoolSavings';
+import TripTypeChart from './TripTypeChart';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; entry: IndexEntry; index: DataIndex; log: RideLog[] }) {
   const s = sc.stats; const p = sc.meta.params; const fleet = sc.meta.fleet; const rep = entry.source === 'report';
@@ -31,6 +32,7 @@ export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; ent
       {hr ? <p className="lede">Cars carry up to {p.capacity} riders at {p.speed_mph} mph. Grouping, walk and time-window settings are those used in HandyRides; miles are 1.2 times straight-line distance, as HandyRides counts them. Waits compare each rider's pickup with the requested time in the BoB, so a negative wait is an early pickup inside the rider's window.</p> :
       <p className="lede">Cars carry up to {p.capacity} riders at {p.speed_mph} mph, wait up to {p.window_min} minutes to group riders leaving the same {p.cell_mi}-mile kiosk area, allow {Math.round(p.circuity * 100)}% extra ride distance for sharing, and spend {p.dwell_s} seconds at each stop. A group the nearest car cannot reach within {p.max_wait_min} minutes is not served.</p>}
       <dl className="kpis">{kpi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <TripTypeChart sc={sc} />
       <div className="charts">
         <figure><figcaption>Trips requested and served by hour</figcaption>
           <ResponsiveContainer width="100%" height={240}><BarChart data={hourly}><CartesianGrid stroke="#D9DCDF" strokeDasharray="2 4" vertical={false} /><XAxis tick={AX} stroke="#000" dataKey="h" /><YAxis tick={AX} stroke="#000" /><Tooltip contentStyle={TT} labelStyle={{ color: '#16181B', fontWeight: 700 }} /><Legend wrapperStyle={{ color: '#16181B', fontWeight: 600 }} />

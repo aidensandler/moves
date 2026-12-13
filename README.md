@@ -46,10 +46,14 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
   - The bus time counts only time on board, not waiting at the stop.
 - Rule: only school children ride on school runs. A vehicle is drawn as a bus only when everyone aboard is a school child on a school trip, and a new ride request is never added to a school run.
 
+## Depots
+- Cars start and end the day at fleet depots: 1 to 4 per scenario, at the centres of where cars begin their day (k-means). Parked cars sit in rows in each depot lot.
+- Each car drives empty from its depot to its first pickup and back after its last drop-off. These legs are drawn only; the scenario statistics are unchanged.
+
 ## Cars on the roads
 - The simulation times trips from straight-line distance (1.2 x). To draw cars on actual roads, the app fetches road routes in the browser from OSRM (the public demo server at router.project-osrm.org by default).
-  - What gets routed: the selected car's remaining route, a ride offer, and, at zoom 11.5 or closer, the moving cars in view.
-  - Requests are batched (12 legs per request), throttled to about one per second, and cached.
+  - What gets routed: the selected car's remaining route, a ride offer, and, at zoom 10.5 or closer, up to 120 moving cars in view.
+  - Requests are batched (25 legs per request), throttled to about one per second, and cached.
   - Until a route arrives a car keeps a straight path; if the router is unreachable, the app keeps straight lines.
 - Trip times are unchanged; only the drawn path follows the roads.
 - To use another OSRM server, build with `VITE_OSRM_URL=https://your-server npm run build`. For the deployed site, add it as an `env:` entry in the workflow's build step.

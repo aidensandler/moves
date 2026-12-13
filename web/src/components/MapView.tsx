@@ -65,7 +65,7 @@ const carIcons: Record<string, string> = typeof document !== 'undefined' ? Objec
 export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom, overlay, follow, fitKey }: Props) {
   const el = useRef<HTMLDivElement>(null); const map = useRef<maplibregl.Map | null>(null);
   const [styleTick, setStyleTick] = useState(0); const [base, setBase] = useState<'satellite' | 'streets'>('satellite');
-  const markers = useRef<maplibregl.Marker[]>([]); const pins = useRef<maplibregl.Marker[]>([]);
+  const markers = useRef<maplibregl.Marker[]>([]); const pins = useRef<maplibregl.Marker[]>([]); const depotMarks = useRef<maplibregl.Marker[]>([]);
   const pickRef = useRef(pick); pickRef.current = pick;
   const ok = () => !!map.current && !!map.current.getSource('cars');
   const lastBearing = useRef<Map<number, number>>(new Map());   // parked vehicles keep pointing the way they last drove
@@ -74,10 +74,10 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
   // when zoomed in, ask for road paths for the moving cars in view (nearest the centre first, at most 40)
   const reqTick = Math.floor(t / 45);
   useEffect(() => {
-    const m = map.current; if (!m || m.getZoom() < 11.5) return;
+    const m = map.current; if (!m || m.getZoom() < 10.5) return;
     const b = m.getBounds(); const c = m.getCenter();
     const vis = fleet.at(t).filter(s => s.leg && b.contains([s.lon, s.lat]))
-      .sort((a, z) => Math.hypot(a.lon - c.lng, a.lat - c.lat) - Math.hypot(z.lon - c.lng, z.lat - c.lat)).slice(0, 40);
+      .sort((a, z) => Math.hypot(a.lon - c.lng, a.lat - c.lat) - Math.hypot(z.lon - c.lng, z.lat - c.lat)).slice(0, 120);
     for (const s of vis) {
       const l = s.leg!; roads.get(l[3], l[4], l[5], l[6], s.v === selected ? 6 : 3);
       const nx = fleet.upcoming(s.v, l[2], 2).find(x => x[1] >= l[2]); if (nx) roads.get(nx[3], nx[4], nx[5], nx[6], 1);
@@ -102,7 +102,7 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
     return () => { m.remove(); map.current = null; };
   }, []);
   const firstBase = useRef(true);
-  useEffect(() => { if (firstBase.current) { firstBase.current = false; return; } map.current?.setStyle(base === 'satellite' ? SATELLITE : STREETS); }, [base]);
+  useEffect(() => { if (firstBase.current) { firstBase.current = false; return; } map.current?.setStyle(base === 'satellite' ? SATELLITE : STREETS, { diff: false }); }, [base]);   // a full reload, so 'style.load' fires and the app's layers are re-added
   useEffect(() => { map.current?.flyTo({ center, zoom, duration: 800 }); }, [center[0], center[1], zoom]);
   // cars
   useEffect(() => {
@@ -127,6 +127,15 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
       markers.current.push(new maplibregl.Marker({ element: d }).setLngLat([st.lon, st.lat]).addTo(m));
     }
   }, [overlay, styleTick]);
+  // fleet depots
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    depotMarks.current.forEach(x => x.remove()); depotMarks.current = [];
+    for (const d of fleet.depots) {
+      const el = document.createElement('div'); el.className = 'depot'; el.textContent = 'Depot'; el.title = `Fleet depot: ${d.cars.toLocaleString()} cars start and end the day here`;
+      depotMarks.current.push(new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -6] }).setLngLat([d.lon, d.lat]).addTo(m));
+    }
+  }, [fleet]);
   // pickup and drop-off pins while a ride is being set up
   useEffect(() => {
     const m = map.current; if (!m) return;
