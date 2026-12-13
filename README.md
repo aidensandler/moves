@@ -1,4 +1,4 @@
-# [City]MOVES: shared rides for Mercer and Montgomery (ORF 467 final project, Team 12)
+# ORF467 MOVES: shared rides for Mercer and Montgomery (ORF 467 final project, Team 12)
 
 A synthetic shared-ride service for the Lower Montgomery County ODD: Lower Merion, Upper Merion, Norristown, Colonial, Wissahickon,
 Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts. Its TAM is 720,628 person-trips/day with both ends in the ODD and at least 0.5 mi.
