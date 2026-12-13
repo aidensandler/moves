@@ -3,6 +3,7 @@ import maplibregl, { type GeoJSONSource, type StyleSpecification } from 'maplibr
 import type { Filters, Scenario } from '../types';
 import { Fleet, matches, rideClass, isBusRide, heading } from '../fleet';
 import { drawBus, drawCar, iconUrl, ICON_PR } from '../icons';
+import { roads } from '../roads';
 import type { PickMode } from './CallRide';
 import type { Overlay } from '../overlay';
 
@@ -68,6 +69,20 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
   const pickRef = useRef(pick); pickRef.current = pick;
   const ok = () => !!map.current && !!map.current.getSource('cars');
   const lastBearing = useRef<Map<number, number>>(new Map());   // parked vehicles keep pointing the way they last drove
+  const [roadTick, setRoadTick] = useState(0);
+  useEffect(() => { fleet.useRoads = true; const off = roads.onUpdate(() => setRoadTick(x => x + 1)); return () => { off(); }; }, [fleet]);
+  // when zoomed in, ask for road paths for the moving cars in view (nearest the centre first, at most 40)
+  const reqTick = Math.floor(t / 45);
+  useEffect(() => {
+    const m = map.current; if (!m || m.getZoom() < 11.5) return;
+    const b = m.getBounds(); const c = m.getCenter();
+    const vis = fleet.at(t).filter(s => s.leg && b.contains([s.lon, s.lat]))
+      .sort((a, z) => Math.hypot(a.lon - c.lng, a.lat - c.lat) - Math.hypot(z.lon - c.lng, z.lat - c.lat)).slice(0, 40);
+    for (const s of vis) {
+      const l = s.leg!; roads.get(l[3], l[4], l[5], l[6], s.v === selected ? 6 : 3);
+      const nx = fleet.upcoming(s.v, l[2], 2).find(x => x[1] >= l[2]); if (nx) roads.get(nx[3], nx[4], nx[5], nx[6], 1);
+    }
+  }, [reqTick, fleet, selected]);
   useEffect(() => {
     const m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, attributionControl: { compact: true } });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -100,7 +115,7 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
         properties: { v: s.v, occ: s.riders.length, icon: bus ? 'veh-bus' : `veh-${rideClass(s, sc)}`, bearing: lb.get(s.v) ?? 0, sel: s.v === selected } };
     });
     (map.current!.getSource('cars') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
-  }, [t, filters, selected, fleet, sc, version, styleTick]);
+  }, [t, filters, selected, fleet, sc, version, styleTick, roadTick]);
   // route lines and numbered stop discs
   useEffect(() => {
     if (!ok()) return; const m = map.current!;

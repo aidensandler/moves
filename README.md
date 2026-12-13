@@ -40,6 +40,20 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
 - Vehicles are drawn as top-down cars pointing in their direction of travel. Children-only rides (synthetic data) and school runs (2020 data: every rider going to or from a school) are drawn as yellow school buses.
 - Cars are coloured by who is aboard (synthetic data) or by how many riders (report and HandyRides data), and grow with more riders.
 
+## School children: time saved (Results page)
+- Morning trips to school (6:00 to 9:30 a.m.) on this service (wait + ride) are compared with a modeled conventional school bus and with a parent driving.
+  - The bus is modeled per school: 48-seat buses, children grouped by direction, stops collected from the farthest inward, 30 s per stop, same speed.
+  - The bus time counts only time on board, not waiting at the stop.
+- Rule: only school children ride on school runs. A vehicle is drawn as a bus only when everyone aboard is a school child on a school trip, and a new ride request is never added to a school run.
+
+## Cars on the roads
+- The simulation times trips from straight-line distance (1.2 x). To draw cars on actual roads, the app fetches road routes in the browser from OSRM (the public demo server at router.project-osrm.org by default).
+  - What gets routed: the selected car's remaining route, a ride offer, and, at zoom 11.5 or closer, the moving cars in view.
+  - Requests are batched (12 legs per request), throttled to about one per second, and cached.
+  - Until a route arrives a car keeps a straight path; if the router is unreachable, the app keeps straight lines.
+- Trip times are unchanged; only the drawn path follows the roads.
+- To use another OSRM server, build with `VITE_OSRM_URL=https://your-server npm run build`. For the deployed site, add it as an `env:` entry in the workflow's build step.
+
 ## Live fleet: car inspector and ride calling
 - **Click a car** to see its status, seats taken, next stop and riders so far today. The panel shows:
   - Every rider on board and waiting to board: name, age and gender (synthetic data) or P(AV) (report data), origin and destination, pickup and drop-off times, wait, and a **detour score** (time on board compared with driving straight there).

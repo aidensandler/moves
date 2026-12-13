@@ -15,6 +15,7 @@ import { scenarioFromHandyRides } from './handyrides';
 import type { Offer } from './plan';
 import { carOverlay, offerOverlay } from './overlay';
 import { tripTypeBins } from './tripTypes';
+import { roads } from './roads';
 
 export interface RideLog { t: number; ok: boolean; text: string; vehicle?: number }
 
@@ -53,6 +54,8 @@ export default function App() {
   const [version, setVersion] = useState(0);
   const [preview, setPreview] = useState<Offer | null>(null);
   const [follow, setFollow] = useState(false);
+  const [roadTick, setRoadTick] = useState(0);
+  useEffect(() => roads.onUpdate(() => setRoadTick(x => x + 1)) as unknown as () => void, []);
   const tRef = useRef(t);
 
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/index.json`).then(r => r.json()).then(setIndex).catch(() => setError('Could not load data/index.json')); }, []);
@@ -93,7 +96,7 @@ export default function App() {
     if (!sc || !fleet) return null;
     if (preview) { const s0 = fleet.at(preview.now)[preview.v]; return offerOverlay(sc, preview, s0.lat, s0.lon); }
     return selected !== null ? carOverlay(sc, fleet, selected, t) : null;
-  }, [sc, fleet, preview, selected, tick, version]);
+  }, [sc, fleet, preview, selected, tick, version, roadTick]);
   // brand follows the county being shown: MercerMOVES, MontgomeryMOVES, AtlantaMOVES
   const brandCity = custom ? 'HandyRides' : city === 'mercer' ? 'Mercer' : city === 'atlanta' ? 'Atlanta' : 'Montgomery';
   useEffect(() => { document.title = `${brandCity}MOVES: shared rides`; }, [brandCity]);

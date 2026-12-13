@@ -4,6 +4,7 @@
  *  miles at the scenario's speed, plus a dwell at every stop. */
 import type { Leg, Scenario } from './types';
 import { Fleet, miles } from './fleet';
+import { isSchoolRider } from './school';
 
 export interface Stop { lat: number; lon: number; t: number; pick: number[]; drop: number[]; floor?: number }  // floor: never served before its original time
 export interface Plan { v: number; t0: number; lat: number; lon: number; onboard: number[]; stops: Stop[] }
@@ -89,6 +90,8 @@ export function findOffer(fleet: Fleet, sc: Scenario, req: RideRequest, now: num
         on = on.filter(r => !st.drop.includes(r)); on.push(...st.pick);
         if (on.length > cap) { ok = false; why.seats++; break; }
         if (demographics && on.some(r => r >= 0) && on.some(r => r < 0) && on.filter(r => r >= 0).some(r => isKid(r) !== newKid)) { ok = false; why.kids++; break; }
+        // school runs carry school children only, whatever the data source
+        if (!newKid && on.some(r => r < 0) && on.some(r => r >= 0 && isSchoolRider(sc, r))) { ok = false; why.kids++; break; }
       }
       if (!ok) continue;
       // riders already in the plan: pickups at most 5 minutes later than promised, rides within their detour allowance
@@ -115,7 +118,7 @@ export function findOffer(fleet: Fleet, sc: Scenario, req: RideRequest, now: num
   if (best) return best;
   const top = Object.entries(why).sort((a, b) => b[1] - a[1])[0];
   const msg: Record<string, string> = {
-    kids: newKid ? 'Every nearby car is carrying adults, and children ride only with children.' : 'Every nearby car is on a children-only ride (children ride only with children), as on the school runs.',
+    kids: newKid ? 'Every nearby car is carrying adults, and children ride only with children.' : 'Every nearby car is on a school run, and school runs carry only school children.',
     wait: `No car can reach you within ${Math.round(maxWait / 60)} minutes.`, detour: 'Every car that could reach you would take you too far out of your way. Try a larger detour allowance.',
     seats: 'Every nearby car is full at that time.', late: 'Fitting you in would make riders already booked late.' };
   return { reason: (top && top[1] ? msg[top[0]] + ' ' : '') + 'Try a later time, a larger detour allowance or a larger fleet.' };

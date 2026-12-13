@@ -4,6 +4,7 @@ import type { DataIndex, IndexEntry, Scenario } from '../types';
 import { DAYS, SOURCE_LABEL, TIER } from '../types';
 import type { RideLog } from '../App';
 import Sensitivity from './Sensitivity';
+import SchoolSavings from './SchoolSavings';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; entry: IndexEntry; index: DataIndex; log: RideLog[] }) {
   const s = sc.stats; const p = sc.meta.params; const fleet = sc.meta.fleet; const rep = entry.source === 'report';
@@ -44,6 +45,7 @@ export default function StatsPage({ sc, entry, index, log }: { sc: Scenario; ent
             {Object.entries(s.by_tier).filter(([, v]) => v.trips).map(([k, v]) => <tr key={k}><td>{TIER[+k]}</td><td>{v.trips.toLocaleString()}</td><td>{pct(v.served / v.trips)}</td></tr>)}
           </tbody></table>}</figure>
       </div>
+      <SchoolSavings sc={sc} />
       {!rep && entry.city === 'montgomery' && <Sensitivity fleet={fleet} />}
       {rows.length > 0 && <>
         <h2>{hr ? 'All HandyRides plans for this area' : rep ? 'All four stages' : 'All days and fleet sizes'}</h2>

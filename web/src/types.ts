@@ -20,7 +20,7 @@ export interface Scenario {
 export interface ScenarioRow extends Omit<Stats, 'vehicles_busy_5min' | 'hourly_requests' | 'hourly_served' | 'occupancy_hours' | 'by_tier'> { day: string; fleet: number }
 export type AgeGroup = 'all' | 'child' | 'adult' | 'senior';
 export interface Filters { gender: 'any' | 'female' | 'male'; age: AgeGroup; childrenOnly: boolean; occMin: number; occMax: number; showIdle: boolean }
-export interface VehicleState { v: number; lat: number; lon: number; riders: number[]; moving: boolean; leg: Leg | null }
+export interface VehicleState { v: number; lat: number; lon: number; riders: number[]; moving: boolean; leg: Leg | null; bearing?: number }
 export const TIER: Record<number, string> = { 0: 'MOVES rider', 1: 'School child', 2: 'Senior', 3: 'Regular commuter', 4: 'Other resident', 9: 'You' };
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const FLEETS = [20, 200, 500, 2000];

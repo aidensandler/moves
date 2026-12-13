@@ -1,9 +1,12 @@
 import type { Leg, Scenario, VehicleState, Filters } from './types';
+import { roads, along } from './roads';
 
 export interface RiderInfo { pickT: number; pLat: number; pLon: number; dropT: number; dLat: number; dLon: number }
 
 export class Fleet {
   byVeh: Leg[][]; n: number;
+  /** set by the map: look up (never request) road paths when computing positions */
+  useRoads = false;
   constructor(public sc: Scenario) {
     this.n = sc.meta.fleet;
     this.byVeh = Array.from({ length: this.n }, () => []);
@@ -22,7 +25,10 @@ export class Fleet {
       const l = ls[k];
       if (t <= l[2]) {
         const f = l[2] > l[1] ? (t - l[1]) / (l[2] - l[1]) : 1;
-        out.push({ v, lat: l[3] + (l[5] - l[3]) * f, lon: l[4] + (l[6] - l[4]) * f, riders: l[8], moving: true, leg: l });
+        // follow the road path when one has been fetched (see roads.ts); otherwise a straight line
+        const p = this.useRoads ? roads.peek(l[3], l[4], l[5], l[6]) : null;
+        if (p) { const q = along(p, f); out.push({ v, lat: q.lat, lon: q.lon, riders: l[8], moving: true, leg: l, bearing: q.bearing }); }
+        else out.push({ v, lat: l[3] + (l[5] - l[3]) * f, lon: l[4] + (l[6] - l[4]) * f, riders: l[8], moving: true, leg: l });
       } else {
         // between legs: parked (dwelling at a stop or waiting for the next pickup)
         out.push({ v, lat: l[5], lon: l[6], riders: [], moving: false, leg: null });
@@ -92,17 +98,14 @@ export const fmtTime = (t: number) => {
 };
 export const miles = (a: number, b: number, c: number, d: number) => 1.2 * Math.hypot((c - a) * 69, (d - b) * 53);
 
-const SCHOOL = /\b(school|sch|elementary|elem|el|middle|ms|hs|shs|jhs|es|ps|academy|montessori|prep)\b/i;
-/** Which icon a vehicle gets: a school bus when everyone aboard is a child (or, in the 2020 data, on a school trip), else a car. */
+import { isSchoolRider } from './school';
+/** A vehicle is drawn as a school bus only when every rider aboard is a school child on a school trip. */
 export function isBusRide(s: VehicleState, sc: Scenario): boolean {
-  if (!s.riders.length) return false; const T = sc.trips; const src = sc.meta.source ?? 'synthetic';
-  if (s.riders.some(r => T.tier[r] === 9)) return false;
-  if (src === 'synthetic') return s.riders.every(r => T.age[r] < 18 || T.tier[r] === 1);
-  if (src === 'report') return s.riders.every(r => SCHOOL.test(T.o[r]) || SCHOOL.test(T.d[r]));
-  return false;
+  return s.riders.length > 0 && s.riders.every(r => isSchoolRider(sc, r));
 }
 /** Compass heading of the leg a vehicle is driving (0 = north), or null when parked. */
 export function heading(s: VehicleState): number | null {
+  if (s.bearing !== undefined) return s.bearing;
   const l = s.leg; if (!l) return null;
   const dy = l[5] - l[3], dx = (l[6] - l[4]) * Math.cos((l[3] * Math.PI) / 180);
   return dx === 0 && dy === 0 ? null : (Math.atan2(dx, dy) * 180) / Math.PI;
