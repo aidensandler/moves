@@ -14,6 +14,7 @@ import Departures from './components/Departures';
 import { scenarioFromHandyRides } from './handyrides';
 import type { Offer } from './plan';
 import { carOverlay, offerOverlay } from './overlay';
+import { tripTypeBins } from './tripTypes';
 
 export interface RideLog { t: number; ok: boolean; text: string; vehicle?: number }
 
@@ -87,6 +88,7 @@ export default function App() {
   }, [playing, speed]);
   const seek = (x: number) => { tRef.current = x; setT(x); };
   const tick = Math.floor(t / 20);
+  const types = useMemo(() => (sc ? tripTypeBins(sc) : null), [sc, version]);
   const overlay = useMemo(() => {
     if (!sc || !fleet) return null;
     if (preview) { const s0 = fleet.at(preview.now)[preview.v]; return offerOverlay(sc, preview, s0.lat, s0.lon); }
@@ -138,7 +140,7 @@ export default function App() {
           <section className="mapwrap">
             {sc && fleet && cityInfo ? <MapView sc={sc} fleet={fleet} t={t} filters={filters} selected={selected} onSelect={setSelected}
               pick={pick} setPick={setPick} version={version} center={cityInfo.center} zoom={cityInfo.zoom} overlay={overlay} follow={follow} fitKey={preview ? `offer-${preview.v}-${Math.round(preview.pickT)}` : selected !== null ? `car-${selected}-${version}` : ''} /> : !error && <div className="loading">Loading…</div>}
-            {sc && <Timeline t={t} seek={seek} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} busy={sc.stats.vehicles_busy_5min} fleet={sc.meta.fleet} />}
+            {sc && types && <Timeline t={t} seek={seek} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} busy={sc.stats.vehicles_busy_5min} fleet={sc.meta.fleet} types={types} />}
             {sc && fleet && selected !== null && <VehiclePanel sc={sc} fleet={fleet} v={selected} t={t} onClose={() => { setSelected(null); setFollow(false); }} follow={follow} setFollow={setFollow} />}
           </section>
         </main>

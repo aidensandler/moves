@@ -30,7 +30,7 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
 - [City]MOVES identity: the name follows the county shown (MercerMOVES, MontgomeryMOVES, AtlantaMOVES). Princeton orange and black school-bus livery, with a bus-front logo that also serves as the browser-tab icon.
 - Station-style split-flap boards are the signature element:
   - a live **Next departures** board (time, car, riders boarding, destination); click a row to open that car;
-  - the clock in the time dock;
+  - the clock in the time dock, next to a chart of trip origins per 5-minute block stacked by trip type (school, work or trips home, other), like the MOVES "Daily personTrips in ODD" chart, with the time scrubber on top;
   - the car number at the top of the car inspector.
 - Fonts: Big Shoulders Display (all caps) for signage, Barlow for text. Both are self-hosted through `@fontsource`, so the site makes no Google Fonts request.
 - Basemap switch: **Satellite** (Esri World Imagery with Esri road and place-name overlays) or **Streets** (CARTO Voyager).

@@ -55,7 +55,10 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
     const m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, attributionControl: { compact: true } });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     // app layers are re-added whenever a basemap style finishes loading
+    const attach = () => { try { if (m.isStyleLoaded() && !m.getSource('cars')) { addAppLayers(m); setStyleTick(x => x + 1); } } catch { /* style still loading */ } };
     m.on('style.load', () => { addAppLayers(m); setStyleTick(x => x + 1); });
+    m.on('load', attach); m.on('styledata', attach);
+    if (m.isStyleLoaded()) attach();   // an inline style can finish loading before these handlers exist (Safari)
     m.on('click', 'cars', e => { if (pickRef.current.mode !== 'none') return; const f = e.features?.[0]; if (f) onSelect(f.properties!.v as number); });
     m.on('mouseenter', 'cars', () => (m.getCanvas().style.cursor = 'pointer')); m.on('mouseleave', 'cars', () => (m.getCanvas().style.cursor = ''));
     m.on('click', e => {
