@@ -91,3 +91,19 @@ export const fmtTime = (t: number) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
 };
 export const miles = (a: number, b: number, c: number, d: number) => 1.2 * Math.hypot((c - a) * 69, (d - b) * 53);
+
+const SCHOOL = /\b(school|sch|elementary|elem|el|middle|ms|hs|shs|jhs|es|ps|academy|montessori|prep)\b/i;
+/** Which icon a vehicle gets: a school bus when everyone aboard is a child (or, in the 2020 data, on a school trip), else a car. */
+export function isBusRide(s: VehicleState, sc: Scenario): boolean {
+  if (!s.riders.length) return false; const T = sc.trips; const src = sc.meta.source ?? 'synthetic';
+  if (s.riders.some(r => T.tier[r] === 9)) return false;
+  if (src === 'synthetic') return s.riders.every(r => T.age[r] < 18 || T.tier[r] === 1);
+  if (src === 'report') return s.riders.every(r => SCHOOL.test(T.o[r]) || SCHOOL.test(T.d[r]));
+  return false;
+}
+/** Compass heading of the leg a vehicle is driving (0 = north), or null when parked. */
+export function heading(s: VehicleState): number | null {
+  const l = s.leg; if (!l) return null;
+  const dy = l[5] - l[3], dx = (l[6] - l[4]) * Math.cos((l[3] * Math.PI) / 180);
+  return dx === 0 && dy === 0 ? null : (Math.atan2(dx, dy) * 180) / Math.PI;
+}

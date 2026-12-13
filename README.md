@@ -36,6 +36,10 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
 - Basemap switch: **Satellite** (Esri World Imagery with Esri road and place-name overlays) or **Streets** (CARTO Voyager).
 - County switch (Mercer / Montgomery, plus Atlanta for the HandyRides course samples) in the header.
 
+## Vehicles on the map
+- Vehicles are drawn as top-down cars pointing in their direction of travel. Children-only rides (synthetic data) and school runs (2020 data: every rider going to or from a school) are drawn as yellow school buses.
+- Cars are coloured by who is aboard (synthetic data) or by how many riders (report and HandyRides data), and grow with more riders.
+
 ## Live fleet: car inspector and ride calling
 - **Click a car** to see its status, seats taken, next stop and riders so far today. The panel shows:
   - Every rider on board and waiting to board: name, age and gender (synthetic data) or P(AV) (report data), origin and destination, pickup and drop-off times, wait, and a **detour score** (time on board compared with driving straight there).

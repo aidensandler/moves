@@ -69,7 +69,7 @@ select:disabled, input:disabled { opacity:.45; }
 /* map key and basemap switch */
 .legend { position:absolute; z-index:2; left:348px; bottom:142px; background:var(--paper); border:2px solid var(--black); border-radius:var(--r-card);
   padding:8px 11px; display:flex; flex-direction:column; gap:3px; font-size:.84rem; font-weight:600; max-width:230px; box-shadow:4px 4px 0 rgba(0,0,0,.35); }
-.legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:7px; vertical-align:-2px; border:2px solid var(--black); }
+.legend img { width:auto; height:20px; margin-right:8px; vertical-align:middle; } .legend span { display:flex; align-items:center; }
 .legend .hint { color:var(--sub); font:500 .8rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; margin-top:3px; }
 .legend span { font-size:.92rem; font-weight:800; }
 .basemap { position:absolute; z-index:2; top:12px; right:12px; display:flex; border:2px solid var(--black); border-radius:var(--r-ctl); overflow:hidden; background:var(--paper); box-shadow:3px 3px 0 rgba(0,0,0,.35); }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import maplibregl, { type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import type { Filters, Scenario } from '../types';
-import { Fleet, matches, rideClass } from '../fleet';
+import { Fleet, matches, rideClass, isBusRide, heading } from '../fleet';
+import { drawBus, drawCar, iconUrl, ICON_PR } from '../icons';
 import type { PickMode } from './CallRide';
 import type { Overlay } from '../overlay';
 
@@ -23,14 +24,23 @@ const SATELLITE: StyleSpecification = {
 const STREETS = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
 // rider colours: yellow children (and full cars), teal seniors, blue adults, red your ride
 const COLOR: Record<string, string> = { idle: '#B9C1C9', child: '#FFC20E', senior: '#00B39A', adult: '#2F7BF5', you: '#E2231A',
-  occ1: '#9CCBFF', occ2: '#4C95FF', occ3: '#1D5FD6', occ4: '#FFC20E' };
-const KEY_SYN = [['child', 'Children-only ride'], ['senior', 'Ride with a senior'], ['adult', 'Adult riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
+  occ1: '#9CCBFF', occ2: '#4C95FF', occ3: '#1D5FD6', occ4: '#FF7A1A' };   // full cars orange, so they never look like a school bus
+const KEY_SYN = [['senior', 'Ride with a senior'], ['adult', 'Adult riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
 const KEY_REP = [['occ1', '1 rider'], ['occ2', '2 riders'], ['occ3', '3 riders'], ['occ4', '4 or more riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
 
 interface Props { sc: Scenario; fleet: Fleet; t: number; filters: Filters; selected: number | null; onSelect: (v: number | null) => void; pick: PickMode; setPick: (p: PickMode) => void;
   version: number; center: [number, number]; zoom: number; overlay: Overlay | null; follow: boolean; fitKey: string }
 
+function addIcons(m: maplibregl.Map) {
+  const add = (id: string, cv: HTMLCanvasElement) => {
+    if (m.hasImage(id)) return; const c = cv.getContext('2d')!;
+    m.addImage(id, { width: cv.width, height: cv.height, data: new Uint8Array(c.getImageData(0, 0, cv.width, cv.height).data.buffer) }, { pixelRatio: ICON_PR });
+  };
+  for (const [k, col] of Object.entries(COLOR)) add(`veh-${k}`, drawCar(col));
+  add('veh-bus', drawBus());
+}
 function addAppLayers(m: maplibregl.Map) {
+  addIcons(m);
   const empty = { type: 'FeatureCollection' as const, features: [] };
   if (!m.getSource('routes')) m.addSource('routes', { type: 'geojson', data: empty });
   if (!m.getSource('cars')) m.addSource('cars', { type: 'geojson', data: empty });
@@ -40,17 +50,24 @@ function addAppLayers(m: maplibregl.Map) {
     paint: { 'line-color': '#FFFFFF', 'line-width': 3, 'line-dasharray': [1.4, 1.4] } });
   if (!m.getLayer('route')) m.addLayer({ id: 'route', type: 'line', source: 'routes', filter: ['!=', ['get', 'kind'], 'old'], layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': ['match', ['get', 'kind'], 'new', '#E2231A', '#FFC20E'], 'line-width': 5 } });
-  if (!m.getLayer('cars')) m.addLayer({ id: 'cars', type: 'circle', source: 'cars', paint: {
-    'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['get', 'occ'], 0, 3.2, 1, 5, 7, 10],
-    'circle-stroke-color': ['case', ['get', 'sel'], '#FFFFFF', '#000000'], 'circle-stroke-width': ['case', ['get', 'sel'], 3.5, 1.5] } });
+  // a white halo marks the selected vehicle; vehicles are drawn as cars, or school buses for children-only rides
+  if (!m.getLayer('car-sel')) m.addLayer({ id: 'car-sel', type: 'circle', source: 'cars', filter: ['==', ['get', 'sel'], true],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 10, 15, 26], 'circle-color': 'rgba(255,255,255,.25)', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 } });
+  if (!m.getLayer('cars')) m.addLayer({ id: 'cars', type: 'symbol', source: 'cars',
+    layout: { 'icon-image': ['get', 'icon'], 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'symbol-sort-key': ['get', 'occ'],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 9, ['+', 0.32, ['*', 0.03, ['get', 'occ']]], 12, ['+', 0.55, ['*', 0.05, ['get', 'occ']]], 15, ['+', 0.95, ['*', 0.06, ['get', 'occ']]], 17, ['+', 1.4, ['*', 0.06, ['get', 'occ']]]] } });
 }
 
+const busIcon = typeof document !== 'undefined' ? iconUrl(drawBus()) : '';
+const carIcons: Record<string, string> = typeof document !== 'undefined' ? Object.fromEntries(Object.entries(COLOR).map(([k, c]) => [k, iconUrl(drawCar(c))])) : {};
 export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom, overlay, follow, fitKey }: Props) {
   const el = useRef<HTMLDivElement>(null); const map = useRef<maplibregl.Map | null>(null);
   const [styleTick, setStyleTick] = useState(0); const [base, setBase] = useState<'satellite' | 'streets'>('satellite');
   const markers = useRef<maplibregl.Marker[]>([]); const pins = useRef<maplibregl.Marker[]>([]);
   const pickRef = useRef(pick); pickRef.current = pick;
   const ok = () => !!map.current && !!map.current.getSource('cars');
+  const lastBearing = useRef<Map<number, number>>(new Map());   // parked vehicles keep pointing the way they last drove
   useEffect(() => {
     const m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, attributionControl: { compact: true } });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -75,9 +92,13 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
   // cars
   useEffect(() => {
     if (!ok()) return;
-    const feats = fleet.at(t).filter(s => !isNaN(s.lat) && matches(s, filters, sc)).map(s => ({
-      type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [s.lon, s.lat] },
-      properties: { v: s.v, occ: s.riders.length, color: COLOR[rideClass(s, sc)], sel: s.v === selected } }));
+    const lb = lastBearing.current;
+    const feats = fleet.at(t).filter(s => !isNaN(s.lat) && matches(s, filters, sc)).map(s => {
+      const h = heading(s); if (h !== null) lb.set(s.v, h);
+      const bus = isBusRide(s, sc);
+      return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [s.lon, s.lat] },
+        properties: { v: s.v, occ: s.riders.length, icon: bus ? 'veh-bus' : `veh-${rideClass(s, sc)}`, bearing: lb.get(s.v) ?? 0, sel: s.v === selected } };
+    });
     (map.current!.getSource('cars') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
   }, [t, filters, selected, fleet, sc, version, styleTick]);
   // route lines and numbered stop discs
@@ -124,9 +145,10 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
         <button className={base === 'streets' ? 'on' : ''} onClick={() => setBase('streets')}>Streets</button>
       </div>
       <div className="legend" aria-label="Map key">
+        {sc.meta.source !== 'handyrides' && <span><img src={busIcon} alt="" />School run (children on board)</span>}
         {(sc.meta.source === 'report' || sc.meta.source === 'handyrides' ? KEY_REP : KEY_SYN).map(([k, l]) =>
-          <span key={k}><i style={{ background: COLOR[k] }} />{l}</span>)}
-        <span className="hint">Bigger dot, more riders. Click a car to see who is on board.</span>
+          <span key={k}><img src={carIcons[k]} alt="" />{l}</span>)}
+        <span className="hint">Bigger vehicle, more riders. Click one to see who is on board.</span>
       </div>
     </>
   );
