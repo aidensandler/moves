@@ -1,4 +1,4 @@
-/* [City]MOVES (MercerMOVES, MontgomeryMOVES): school-bus livery in Princeton orange and black, with station split-flap boards as the signature element.
+/* [City]MOVES (MercerMOVES, MontcoMOVES): school-bus livery in Princeton orange and black, with station split-flap boards as the signature element.
    Big Shoulders Display (all caps) for the brand, headings, buttons and boards; Barlow for text and tables.
    Children's rides keep their own yellow on the map so brand colour and data colour never collide. */
 :root {
@@ -111,8 +111,8 @@ select:disabled, input:disabled { opacity:.45; }
 .board-panel > summary { color:var(--bus); } .board-panel[open] > summary { border-bottom-color:#333; }
 .board-panel > summary::after { color:var(--black); }
 .board { display:flex; flex-direction:column; gap:4px; }
-.board-head { display:grid; grid-template-columns:73px 58px 13px 1fr; gap:6px; font:800 .78rem 'Big Shoulders Display',sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--bus); padding:0 2px; }
-.board-row { display:grid; grid-template-columns:73px 58px 13px 1fr; gap:6px; background:none; border:0; padding:2px; border-radius:3px; cursor:pointer; text-align:left; }
+.board-head { display:grid; grid-template-columns:73px 58px 13px 1fr; gap:9px; font:800 .78rem 'Big Shoulders Display',sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--bus); padding:0 2px; }
+.board-row { display:grid; grid-template-columns:73px 58px 13px 1fr; gap:9px; background:none; border:0; padding:2px; border-radius:3px; cursor:pointer; text-align:left; }
 .board-row:hover { background:#1B1B1B; } .board .muted { color:#9A9387; }
 
 /* ---------- car inspector ---------- */
@@ -166,9 +166,33 @@ figcaption { font-weight:900; font-size:1.25rem; margin-bottom:6px; }
 .stats h2 { margin:36px 0 12px; font-size:1.9rem; font-weight:900; } .wide { margin-bottom:16px; }
 .sens-controls { margin:8px 0 14px; justify-content:flex-start; }
 @media (max-width: 900px) {
-  .bar { flex-wrap:wrap; } .rail { width:auto; right:12px; bottom:auto; max-height:40vh; } .legend { display:none; }
-  .timeline { grid-template-columns:48px 1fr; height:auto; padding:10px; } .track, .speed { grid-column:1 / -1; }
-  .vehicle { left:12px; width:auto; top:auto; bottom:126px; max-height:48vh; } .charts, .kpis { grid-template-columns:1fr; }
+  .bar { flex-wrap:wrap; } .charts, .kpis { grid-template-columns:1fr; }
+  .vehicle { width:420px; }
+}
+/* phones: map on top, one panel at a time, compact dock */
+@media (max-width: 640px) {
+  .bar { gap:8px; padding:8px 10px 12px; }
+  .brand { font-size:1.35rem; } .brand svg { width:28px; height:28px; }
+  nav button, .county button { padding:3px 9px; font-size:.95rem; }
+  .scenario { flex:1 1 100%; justify-content:stretch; gap:6px; }
+  .scenario label { flex:1 1 100%; justify-content:space-between; font-size:.85rem; }
+  .scenario select { flex:1; max-width:none; font-size:.85rem; }
+  .legend, .maplibregl-ctrl-bottom-right { display:none; }
+  .basemap { top:8px; right:8px; } .basemap button { padding:3px 9px; font-size:.85rem; }
+  .rail { left:8px; right:8px; top:auto; bottom:206px; width:auto; max-height:30vh; gap:6px; }
+  .panel > summary { font-size:1.1rem; padding:8px 0; }
+  .board-panel:not([open]) { padding-bottom:0; }
+  .timeline { left:6px; right:6px; bottom:6px; height:auto; grid-template-columns:48px 1fr; grid-template-rows:auto auto; gap:6px 10px; padding:8px 10px; }
+  .play { width:40px; height:40px; }
+  .clock { grid-column:2; } .clock .flaps-m .flap { width:17px; height:26px; font-size:18px; }
+  .track { grid-column:1 / -1; height:78px; padding-left:28px; } .chart-title { font-size:.7rem; }
+  .yaxis { width:24px; } .track svg, .track input { left:28px; width:calc(100% - 28px); height:44px; } .yaxis { height:44px; } .ticks { left:28px; top:62px; font-size:.62rem; }
+  .side { grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; }
+  .types { flex-direction:row; flex-wrap:wrap; gap:4px 10px; font-size:.7rem; } .speed { flex-direction:row; align-items:center; gap:6px; } .speed select { font-size:.78rem; max-width:150px; }
+  .vehicle { left:8px; right:8px; top:8px; width:auto; max-height:calc(100% - 160px); z-index:5; }
+  .vehicle h2 .flaps-l .flap { width:22px; height:32px; font-size:22px; }
+  .vehicle table { font-size:.76rem; } .kpis3 b { font-size:1.15rem; }
+  .stats { padding:18px 14px 40px; } .stats h1 { font-size:2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .flap { animation:none; } }
 .picking .stop, .picking .pin { pointer-events:none; }
@@ -177,3 +201,7 @@ figcaption { font-weight:900; font-size:1.25rem; margin-bottom:6px; }
 .figsub { display:block; font:500 .85rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; color:var(--sub); margin-top:2px; }
 figure.wide { margin-bottom:20px; }
 .kpis dd small { display:block; font:500 .82rem 'Barlow',sans-serif; text-transform:none; letter-spacing:0; color:var(--sub); margin-top:3px; line-height:1.3; }
+.loghead { font-size:1rem; margin:14px 0 4px; } .log li b { font-family:'Big Shoulders Display',sans-serif; text-transform:uppercase; letter-spacing:.04em; margin-right:4px; }
+.board-row .on .flap { color:var(--bus); }   /* riders boarding, in orange, so the car number and the count read apart */
+.tiers i.sw { display:inline-block; width:10px; height:10px; margin-right:7px; border:1px solid #000; }
+.tiers + .muted, figure .muted { margin:10px 0 4px; }

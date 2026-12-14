@@ -26,17 +26,17 @@ export default function Departures({ sc, fleet, t, version, onSelect }: { sc: Sc
     if (src === 'report' && T.d[r]) return T.d[r];
     if (src === 'synthetic') return T.d[r] === 'W' && T.school[r] ? T.school[r].replace(/ \(synthetic site\)| - Public/g, '').replace(/ School District| SD/g, '') : T.d[r] === 'H' ? 'Home' : 'Activity';
     const x = isNaN(T.olat[r]) ? null : miles(T.olat[r], T.olon[r], T.dlat[r], T.dlon[r]);
-    return x === null ? 'Kiosk' : `${x.toFixed(1)} mi trip`;
+    return x === null ? 'Kiosk' : `${x.toFixed(1)} mi`;   // HandyRides books have no place names: show the trip length
   };
   const hm = (s: number) => { const h = Math.floor(s / 3600) % 24, m = Math.floor((s % 3600) / 60); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
   return (
     <details className="panel board-panel" open>
       <summary>Next departures</summary>
       <div className="board" role="table" aria-label="Next pickups across the fleet">
-        <div className="board-head" role="row"><span>Time</span><span>Car</span><span>On</span><span>To</span></div>
+        <div className="board-head" role="row"><span>Time</span><span>Car</span><span>On</span><span>{src === 'handyrides' ? 'Trip' : 'To'}</span></div>
         {rows.length ? rows.map((g, i) => (
           <button key={i} className="board-row" role="row" onClick={() => onSelect(g.v)} title={`Show car ${g.v + 1}`}>
-            <Flap text={hm(g.t)} len={5} size="s" /><Flap text={String(g.v + 1).padStart(4)} len={4} size="s" /><Flap text={String(g.rs.length)} len={1} size="s" /><Flap text={dest(g.rs[0])} len={8} size="s" />
+            <Flap text={hm(g.t)} len={5} size="s" /><Flap text={String(g.v + 1).padStart(4)} len={4} size="s" /><span className="on"><Flap text={String(g.rs.length)} len={1} size="s" /></span><Flap text={dest(g.rs[0])} len={8} size="s" />
           </button>)) : <p className="muted">No more pickups today.</p>}
       </div>
     </details>

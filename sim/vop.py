@@ -110,5 +110,6 @@ if __name__ == '__main__':
     a = ap.parse_args(); B = pd.read_csv(a.bob)
     R = run(B, a.fleet, a.speed, a.cap, a.circ, a.dwell, a.window, a.cell, a.maxwait)
     R['meta'] = dict(params=dict(speed_mph=a.speed, capacity=a.cap, circuity=a.circ, dwell_s=a.dwell, window_min=a.window, cell_mi=a.cell, max_wait_min=a.maxwait), fleet=a.fleet)
-    json.dump(R, open(a.out, 'w'), separators=(',', ':'))
+    R['trips']['name'] = [n if isinstance(n, str) else f'Rider {i + 1}' for i, n in enumerate(R['trips']['name'])]
+    json.dump(R, open(a.out, 'w'), separators=(',', ':'), allow_nan=False)   # strict JSON: browsers reject NaN
     print(json.dumps({k: v for k, v in R['stats'].items() if not isinstance(v, (list, dict))}))

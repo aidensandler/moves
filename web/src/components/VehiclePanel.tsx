@@ -21,7 +21,7 @@ export default function VehiclePanel({ sc, fleet, v, t, onClose, follow, setFoll
   const status = onboard.length ? `Carrying ${onboard.length} rider${onboard.length > 1 ? 's' : ''}` : s.moving ? 'Driving to a pickup' : next ? 'Waiting for next pickup' : 'Done for the day';
   const place = (r: number, end: 'o' | 'd') => {
     const lat = end === 'o' ? T.olat[r] : T.dlat[r], lon = end === 'o' ? T.olon[r] : T.dlon[r];
-    const name = src === 'report' ? (end === 'o' ? T.o[r] : T.d[r]) : demo && T.tier[r] !== 9 ? (PURPOSE[end === 'o' ? T.o[r] : T.d[r]] ?? '') + ((end === 'd' ? T.d[r] : T.o[r]) === 'W' && T.school[r] ? `: ${T.school[r].replace(' (synthetic site)', '')}` : '') : '';
+    const name = T.tier[r] === 9 ? (end === 'o' ? 'Your pickup' : 'Your drop-off') : src === 'report' ? (end === 'o' ? T.o[r] : T.d[r]) : demo && T.tier[r] !== 9 ? (PURPOSE[end === 'o' ? T.o[r] : T.d[r]] ?? '') + ((end === 'd' ? T.d[r] : T.o[r]) === 'W' && T.school[r] ? `: ${T.school[r].replace(' (synthetic site)', '')}` : '') : '';
     return <>{name || 'Kiosk'}<div className="loc">{isNaN(lat) ? '' : `${lat.toFixed(4)}, ${lon.toFixed(4)}`}</div></>;
   };
   const inc = (r: number) => {
@@ -30,7 +30,7 @@ export default function VehiclePanel({ sc, fleet, v, t, onClose, follow, setFoll
     return <span className={`chip ${cls}`} title={`On board ${Math.round(x.ride / 60)} min vs ${Math.round(x.direct / 60)} min direct`}>+{p}%</span>;
   };
   const wait = (r: number) => (T.req[r] >= 0 && info.get(r) ? `${Math.max(0, Math.round((info.get(r)!.pickT - T.req[r]) / 60))} min` : '–');
-  const person = (r: number) => <><b>{T.name[r]}</b>{demo || T.tier[r] === 9 ? <div className="loc">{T.age[r] >= 0 ? `${T.age[r]}, ${T.female[r] ? 'female' : 'male'}` : ''}{T.tier[r] ? `${T.age[r] >= 0 ? ', ' : ''}${TIER[T.tier[r]].toLowerCase()}` : ''}</div>
+  const person = (r: number) => <><b>{T.name[r]}</b>{demo ? <div className="loc">{T.age[r] >= 0 ? `${T.age[r]}, ${T.female[r] ? 'female' : 'male'}` : ''}{T.tier[r] ? `${T.age[r] >= 0 ? ', ' : ''}${TIER[T.tier[r]].toLowerCase()}` : ''}</div>
     : src === 'report' && T.pav?.[r] !== undefined && T.pav[r] >= 0 ? <div className="loc">P(AV) {T.pav[r].toFixed(2)}</div> : null}</>;
   return (
     <aside className="vehicle" aria-label={`Car ${v + 1}`}>

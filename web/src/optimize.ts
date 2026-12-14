@@ -7,7 +7,7 @@
 import type { Leg, Scenario } from './types';
 import { miles } from './fleet';
 
-export interface FleetPlan { sc: Scenario; planned: number; usedAsSimulated: number; used: number; added: number; jobs: number; peak: number; depotReturns: number; servedAll: number }
+export interface FleetPlan { sc: Scenario; planned: number; usedAsSimulated: number; used: number; added: number; jobs: number; peak: number; depotReturns: number; servedAll: number; keptSimulated?: boolean }
 interface Job { t0: number; t1: number; la0: number; lo0: number; la1: number; lo1: number; legs: Leg[] }
 
 export function optimizeFleet(sc: Scenario, depots: { lat: number; lon: number }[], serveAll = true): FleetPlan {
@@ -86,5 +86,8 @@ export function optimizeFleet(sc: Scenario, depots: { lat: number; lon: number }
   const ev: [number, number][] = []; for (const c of cars) { const a = c.jobs[0].t0, z = c.jobs[c.jobs.length - 1].t1; ev.push([a, 1], [z, -1]); }
   ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]); let now = 0, peak = 0; for (const [, d] of ev) { now += d; peak = Math.max(peak, now); }
   const servedAll = trips.pick.filter((p, r) => p >= 0 && T.req[r] >= 0).length / Math.max(1, T.req.filter(x => x >= 0).length);
-  return { sc: { ...sc, legs, trips, meta: { ...sc.meta, fleet: total } }, planned: sc.meta.fleet, usedAsSimulated, used: cars.length, added, jobs: jobs.length, peak, depotReturns: returns, servedAll };
+  const res: FleetPlan = { sc: { ...sc, legs, trips, meta: { ...sc.meta, fleet: total } }, planned: sc.meta.fleet, usedAsSimulated, used: cars.length, added, jobs: jobs.length, peak, depotReturns: returns, servedAll };
+  // the quick chaining is a heuristic: if it needs more cars than the simulated plan for the same riders, keep the simulated assignment
+  if (!serveAll && cars.length > usedAsSimulated) return { ...res, sc, used: usedAsSimulated, peak: Math.min(peak, usedAsSimulated), depotReturns: 0, keptSimulated: true };
+  return res;
 }

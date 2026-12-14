@@ -116,12 +116,13 @@ export class Fleet {
   riderInfo(v: number): Map<number, RiderInfo> {
     let m = this.info.get(v);
     if (m) return m;
-    m = new Map();
+    m = new Map(); const dwell = this.sc.meta.params.dwell_s ?? 0;
     for (const l of this.byVeh[v]) {
       if (!l[7]) continue;
       for (const r of l[8]) {
         const x = m.get(r);
-        if (!x) m.set(r, { pickT: l[1], pLat: l[3], pLon: l[4], dropT: l[2], dLat: l[5], dLon: l[6] });
+        // pickup = when the car arrives at the stop; its loaded leg leaves one dwell later
+        if (!x) m.set(r, { pickT: l[1] - dwell, pLat: l[3], pLon: l[4], dropT: l[2], dLat: l[5], dLon: l[6] });
         else if (l[2] >= x.dropT) { x.dropT = l[2]; x.dLat = l[5]; x.dLon = l[6]; }
       }
     }

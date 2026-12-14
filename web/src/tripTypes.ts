@@ -5,7 +5,7 @@ export interface TypeBins { labels: string[]; colors: string[]; bins: number[][]
 // 2020 MOVES names abbreviate schools: 'Lower Merion Hs', 'Bala-Cynwyd Ms', 'Penn Wynne Sch', 'Merion El Sch', 'Harriton Shs'
 const SCHOOL = /\b(school|sch|elementary|elem|el|middle|ms|hs|shs|jhs|es|ps|academy|universit\w*|college|montessori|prep)\b/i;
 
-export function tripTypeBins(sc: Scenario): TypeBins {
+export function tripTypes(sc: Scenario): { labels: string[]; colors: string[]; cat: (r: number) => number } {
   const T = sc.trips; const src = sc.meta.source ?? 'synthetic';
   let labels: string[], colors: string[], cat: (r: number) => number;
   if (src === 'synthetic') {
@@ -16,6 +16,10 @@ export function tripTypeBins(sc: Scenario): TypeBins {
     labels = ['School trips', 'Trips home', 'Other trips']; colors = ['#3C78C3', '#9A6BD1', '#4E9F3D'];
     cat = r => (SCHOOL.test(T.o[r]) || SCHOOL.test(T.d[r]) ? 0 : /^home$/i.test(T.d[r]) ? 1 : 2);
   } else { labels = ['Requested trips']; colors = ['#4E9F3D']; cat = () => 0; }
+  return { labels, colors, cat };
+}
+export function tripTypeBins(sc: Scenario): TypeBins {
+  const T = sc.trips; const { labels, colors, cat } = tripTypes(sc);
   const bins = Array.from({ length: 288 }, () => new Array(labels.length).fill(0));
   for (let r = 0; r < T.req.length; r++) {
     const t = T.req[r]; if (t < 0) continue;

@@ -27,7 +27,7 @@ Springfield, Cheltenham, Abington, Jenkintown and Upper Dublin school districts.
 - **2026 synthetic population:** the tiered children → seniors → commuters books for every day and fleet size, simulated with `sim/vop.py`. Age, gender and children-only filters work here.
 
 ## Look and map
-- [City]MOVES identity: the name follows the county shown (MercerMOVES, MontgomeryMOVES, AtlantaMOVES). Princeton orange and black school-bus livery, with a bus-front logo that also serves as the browser-tab icon.
+- [City]MOVES identity: the name follows the county shown (MercerMOVES, MontcoMOVES, AtlantaMOVES). Princeton orange and black school-bus livery, with a bus-front logo that also serves as the browser-tab icon.
 - Station-style split-flap boards are the signature element:
   - a live **Next departures** board (time, car, riders boarding, destination); click a row to open that car;
   - the clock in the time dock, next to a chart of trip origins per 5-minute block stacked by trip type (school, work or trips home, other), like the MOVES "Daily personTrips in ODD" chart, with the time scrubber on top;

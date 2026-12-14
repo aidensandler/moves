@@ -64,10 +64,10 @@ export function findOffer(fleet: Fleet, sc: Scenario, req: RideRequest, now: num
   const newKid = demographics && req.age >= 0 && req.age < 18;
   const at = fleet.at(now); const cands = at.map(s => ({ v: s.v, d: isNaN(s.lat) ? 1e9 : miles(s.lat, s.lon, req.olat, req.olon) })).sort((a, b) => a.d - b.d).slice(0, 40);
   const fake = Array.from({ length: req.party }, (_, k) => -1 - k);   // placeholders for the new riders
-  let best: Offer | null = null; let bestCost = Infinity; const why = { wait: 0, detour: 0, seats: 0, kids: 0, late: 0 };
+  let best: Offer | null = null; let bestCost = Infinity; const why = { reach: 0, wait: 0, detour: 0, seats: 0, kids: 0, late: 0 };
   const dwellS = sc.meta.params.dwell_s ?? 30;
   for (const { v, d } of cands) {
-    if (d / vel > maxWait + Math.max(0, req.t - now)) continue;
+    if (d / vel > maxWait + Math.max(0, req.t - now)) { why.reach++; continue; }
     const base = currentPlan(fleet, v, now);
     const promised = new Map<number, number>(); const ride0 = new Map<number, number>(); const info = fleet.riderInfo(v);
     for (const [r, x] of info) { promised.set(r, x.pickT); ride0.set(r, x.dropT - x.pickT); }
@@ -96,14 +96,17 @@ export function findOffer(fleet: Fleet, sc: Scenario, req: RideRequest, now: num
       if (!ok) continue;
       // riders already in the plan: pickups at most 5 minutes later than promised, rides within their detour allowance
       const delayed: { r: number; mins: number }[] = []; let bad = false;
-      for (const [r, x] of tp.pick) if (r >= 0) { const dl = x - (promised.get(r) ?? x); if (dl > 300) { bad = true; break; } }
-      if (bad) { why.late++; continue; }
+      for (const [r, x] of tp.pick) if (r >= 0) {
+        const dl = x - (promised.get(r) ?? x); if (dl > 300) { bad = true; why.late++; break; }
+        const d0 = x - (before.pick.get(r) ?? x); if (d0 > 30) delayed.push({ r, mins: d0 / 60 });
+      }
+      if (bad) continue;
       for (const [r, x] of tp.drop) if (r >= 0) {
         const x0 = info.get(r); const pk0 = tp.pick.get(r) ?? x0?.pickT ?? now;
         const dT = x0 ? miles(x0.pLat, x0.pLon, x0.dLat, x0.dLon) / vel : 0;
         const allow = Math.max(ride0.get(r) ?? 0, (1 + Math.max(sc.meta.params.circuity, 0.2) + 0.1) * dT) + 120;   // their own detour allowance
         if (x - pk0 > allow) { bad = true; why.late++; break; }
-        const dl = x - (before.drop.get(r) ?? x); if (dl > 30) delayed.push({ r, mins: dl / 60 });
+        const dl = x - (before.drop.get(r) ?? x); if (dl > 30 && !delayed.some(d => d.r === r)) delayed.push({ r, mins: dl / 60 });
       }
       if (bad) continue;
       const extra = tp.end - before.end; const cost = wait + ride + 0.5 * Math.max(0, extra) + 0.25 * delayed.reduce((a, b) => a + b.mins * 60, 0);
@@ -118,10 +121,11 @@ export function findOffer(fleet: Fleet, sc: Scenario, req: RideRequest, now: num
   if (best) return best;
   const top = Object.entries(why).sort((a, b) => b[1] - a[1])[0];
   const msg: Record<string, string> = {
+    reach: `No car is close enough to reach you within ${Math.round(maxWait / 60)} minutes.`,
     kids: newKid ? 'Every nearby car is carrying adults, and children ride only with children.' : 'Every nearby car is on a school run, and school runs carry only school children.',
     wait: `No car can reach you within ${Math.round(maxWait / 60)} minutes.`, detour: 'Every car that could reach you would take you too far out of your way. Try a larger detour allowance.',
     seats: 'Every nearby car is full at that time.', late: 'Fitting you in would make riders already booked late.' };
-  return { reason: (top && top[1] ? msg[top[0]] + ' ' : '') + 'Try a later time, a larger detour allowance or a larger fleet.' };
+  return { reason: (top && top[1] ? msg[top[0]] : 'No car is free to take this ride at that time.') + ' Try a later time, a larger detour allowance or a larger fleet.' };
 }
 
 /** Commit an offer: add the new riders to the trip table and replace the vehicle's remaining legs. */
@@ -144,6 +148,34 @@ export function acceptOffer(fleet: Fleet, sc: Scenario, o: Offer, req: RideReque
 /** Inconvenience: time on board compared with a direct trip at the same speed (0% = direct). */
 export function inconvenience(sc: Scenario, fleet: Fleet, v: number, r: number): { ride: number; direct: number; score: number } | null {
   const x = fleet.riderInfo(v).get(r); if (!x) return null;
-  const vel = sc.meta.params.speed_mph / 3600; const direct = miles(x.pLat, x.pLon, x.dLat, x.dLon) / vel; const ride = x.dropT - x.pickT;
+  const vel = sc.meta.params.speed_mph / 3600; const direct = miles(x.pLat, x.pLon, x.dLat, x.dLon) / vel;
+  const ride = x.dropT - x.pickT - (sc.meta.params.dwell_s ?? 0);   // time moving with the rider aboard (boarding stop excluded, as in the offer)
   return { ride, direct, score: direct > 30 ? Math.max(0, ride / direct - 1) : 0 };
+}
+
+/** Service area: convex hull of every trip origin and destination in the scenario (lon, lat ring). */
+export function serviceArea(sc: Scenario): [number, number][] {
+  const T = sc.trips; const p: [number, number][] = [];
+  for (let r = 0; r < T.olat.length; r++) { if (!isNaN(T.olat[r])) p.push([T.olon[r], T.olat[r]]); if (!isNaN(T.dlat[r])) p.push([T.dlon[r], T.dlat[r]]); }
+  p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p;
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: [number, number][] = [], hi: [number, number][] = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  const ring = [...lo.slice(0, -1), ...hi.slice(0, -1)]; return [...ring, ring[0]];
+}
+/** Inside the service area, or within a quarter mile of its edge. */
+export function inArea(ring: [number, number][], lat: number, lon: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  if (inside) return true;
+  for (let i = 1; i < ring.length; i++) {   // distance to each edge, in miles
+    const [x1, y1] = ring[i - 1], [x2, y2] = ring[i]; const kx = 53, ky = 69;
+    const dx = (x2 - x1) * kx, dy = (y2 - y1) * ky, px = (lon - x1) * kx, py = (lat - y1) * ky; const L = dx * dx + dy * dy;
+    const f = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L)) : 0; if (Math.hypot(px - f * dx, py - f * dy) < 0.25) return true;
+  }
+  return false;
 }

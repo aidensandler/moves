@@ -30,7 +30,7 @@ const KEY_SYN = [['senior', 'Ride with a senior'], ['adult', 'Adult riders'], ['
 const KEY_REP = [['occ1', '1 rider'], ['occ2', '2 riders'], ['occ3', '3 riders'], ['occ4', '4 or more riders'], ['idle', 'Empty or waiting'], ['you', 'Your ride']];
 
 interface Props { sc: Scenario; fleet: Fleet; t: number; filters: Filters; selected: number | null; onSelect: (v: number | null) => void; pick: PickMode; setPick: (p: PickMode) => void;
-  version: number; center: [number, number]; zoom: number; overlay: Overlay | null; follow: boolean; fitKey: string }
+  version: number; center: [number, number]; zoom: number; overlay: Overlay | null; follow: boolean; fitKey: string; area: [number, number][] }
 
 function addIcons(m: maplibregl.Map) {
   const add = (id: string, cv: HTMLCanvasElement) => {
@@ -43,6 +43,9 @@ function addIcons(m: maplibregl.Map) {
 function addAppLayers(m: maplibregl.Map) {
   addIcons(m);
   const empty = { type: 'FeatureCollection' as const, features: [] };
+  if (!m.getSource('area')) m.addSource('area', { type: 'geojson', data: empty });
+  if (!m.getLayer('area-fill')) m.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': '#E77500', 'fill-opacity': 0.05 } });
+  if (!m.getLayer('area-line')) m.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#E77500', 'line-width': 2.5, 'line-dasharray': [3, 2] } });
   if (!m.getSource('routes')) m.addSource('routes', { type: 'geojson', data: empty });
   if (!m.getSource('cars')) m.addSource('cars', { type: 'geojson', data: empty });
   if (!m.getLayer('route-casing')) m.addLayer({ id: 'route-casing', type: 'line', source: 'routes', filter: ['!=', ['get', 'kind'], 'old'], layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -62,7 +65,7 @@ function addAppLayers(m: maplibregl.Map) {
 
 const busIcon = typeof document !== 'undefined' ? iconUrl(drawBus()) : '';
 const carIcons: Record<string, string> = typeof document !== 'undefined' ? Object.fromEntries(Object.entries(COLOR).map(([k, c]) => [k, iconUrl(drawCar(c))])) : {};
-export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom, overlay, follow, fitKey }: Props) {
+export default function MapView({ sc, fleet, t, filters, selected, onSelect, pick, setPick, version, center, zoom, overlay, follow, fitKey, area }: Props) {
   const el = useRef<HTMLDivElement>(null); const map = useRef<maplibregl.Map | null>(null);
   const [styleTick, setStyleTick] = useState(0); const [base, setBase] = useState<'satellite' | 'streets'>('satellite');
   const markers = useRef<maplibregl.Marker[]>([]); const pins = useRef<maplibregl.Marker[]>([]); const depotMarks = useRef<maplibregl.Marker[]>([]);
@@ -116,6 +119,11 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
     });
     (map.current!.getSource('cars') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
   }, [t, filters, selected, fleet, sc, version, styleTick, roadTick]);
+  // service area outline (convex hull of all trip ends)
+  useEffect(() => {
+    if (!ok()) return; const src = map.current!.getSource('area') as GeoJSONSource | undefined;
+    src?.setData(area.length > 3 ? { type: 'Feature', geometry: { type: 'Polygon', coordinates: [area] }, properties: {} } : { type: 'FeatureCollection', features: [] });
+  }, [area, styleTick]);
   // route lines and numbered stop discs
   useEffect(() => {
     if (!ok()) return; const m = map.current!;
@@ -148,9 +156,16 @@ export default function MapView({ sc, fleet, t, filters, selected, onSelect, pic
     m.getCanvas().style.cursor = pick.mode === 'origin' || pick.mode === 'dest' ? 'crosshair' : '';
     m.getContainer().classList.toggle('picking', pick.mode === 'origin' || pick.mode === 'dest');   // let clicks pass through stop discs
   }, [pick, overlay]);
-  // zoom to a newly selected car's route or a new ride offer, leaving room for the side panel
+  // zoom to a newly selected car's route or a new ride offer, leaving room for the side panel;
+  // when an offer is cancelled, go back to the view from before it
+  const saved = useRef<{ center: maplibregl.LngLat; zoom: number } | null>(null); const lastKey = useRef('');
   useEffect(() => {
-    const m = map.current; if (!m || !fitKey || !overlay) return;
+    const m = map.current; if (!m) return;
+    const prev = lastKey.current; lastKey.current = fitKey;
+    if (!fitKey && prev.startsWith('offer-') && saved.current) { m.flyTo({ ...saved.current, duration: 700 }); saved.current = null; return; }
+    if (fitKey.startsWith('offer-') && !saved.current) saved.current = { center: m.getCenter(), zoom: m.getZoom() };
+    if (fitKey.startsWith('car-')) saved.current = null;
+    if (!fitKey || !overlay) return;
     const pts = [...overlay.lines.flatMap(l => l.coords), ...overlay.stops.map(s => [s.lon, s.lat] as [number, number])].filter(p => !isNaN(p[0]));
     if (!pts.length) return;
     const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));

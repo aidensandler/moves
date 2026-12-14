@@ -7,6 +7,7 @@ import Sensitivity from './Sensitivity';
 import SchoolSavings from './SchoolSavings';
 import TripTypeChart from './TripTypeChart';
 import FleetSize from './FleetSize';
+import { tripTypes } from '../tripTypes';
 import type { FleetPlan } from '../optimize';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export default function StatsPage({ sc, entry, index, log, plans }: { sc: Scenario; entry: IndexEntry; index: DataIndex; log: RideLog[]; plans: { all: FleetPlan; same: FleetPlan } | null }) {
@@ -46,9 +47,13 @@ export default function StatsPage({ sc, entry, index, log, plans }: { sc: Scenar
         <figure><figcaption>Car-hours by number of riders on board</figcaption>
           <ResponsiveContainer width="100%" height={240}><BarChart data={occ}><CartesianGrid stroke="#D9DCDF" strokeDasharray="2 4" vertical={false} /><XAxis tick={AX} stroke="#000" dataKey="riders" /><YAxis tick={AX} stroke="#000" /><Tooltip contentStyle={TT} labelStyle={{ color: '#16181B', fontWeight: 700 }} /><Bar dataKey="hours" fill="#2F7BF5" stroke="#000" strokeWidth={1} /></BarChart></ResponsiveContainer></figure>
         <figure><figcaption>Who was served</figcaption>
-          {hr ? <p className="muted">HandyRides BoBs carry no rider characteristics, so there are no rider groups.</p> : rep ? <p className="muted">Riders were chosen by their MOVES probability of taking an AV, the report's highest-need book; the 2020 data has no ages, so there are no rider groups.</p> : <table className="tiers"><thead><tr><th>Group</th><th>Trips</th><th>Served</th></tr></thead><tbody>
+          {(() => { const tt = tripTypes(sc); const n = tt.labels.map(() => [0, 0]);
+            sc.trips.req.forEach((q, r) => { if (q < 0 || sc.trips.tier[r] === 9) return; const k = tt.cat(r); n[k][0]++; if (sc.trips.pick[r] >= 0) n[k][1]++; });
+            return <table className="tiers"><thead><tr><th>Trip type</th><th>Trips</th><th>Served</th></tr></thead><tbody>
+              {tt.labels.map((l, k) => n[k][0] ? <tr key={l}><td><i className="sw" style={{ background: tt.colors[k] }} />{l}</td><td>{n[k][0].toLocaleString()}</td><td>{pct(n[k][1] / n[k][0])}</td></tr> : null)}</tbody></table>; })()}
+          {hr ? <p className="muted">HandyRides BoBs carry no rider characteristics, so there are no rider groups.</p> : rep ? <p className="muted">Riders were chosen by their MOVES probability of taking an AV, the report's highest-need book; the 2020 data has no ages, so there are no rider groups.</p> : <><p className="muted">Rider groups describe people, not trips: a school child's after-school trips count under school children.</p><table className="tiers"><thead><tr><th>Rider group</th><th>Trips</th><th>Served</th></tr></thead><tbody>
             {Object.entries(s.by_tier).filter(([, v]) => v.trips).map(([k, v]) => <tr key={k}><td>{TIER[+k]}</td><td>{v.trips.toLocaleString()}</td><td>{pct(v.served / v.trips)}</td></tr>)}
-          </tbody></table>}</figure>
+          </tbody></table></>}</figure>
       </div>
       <SchoolSavings sc={sc} />
       {!rep && entry.city === 'montgomery' && <Sensitivity fleet={fleet} />}

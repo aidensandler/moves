@@ -1,10 +1,10 @@
 import type { Filters } from '../types';
-export default function Controls({ filters: f, setFilters, demographics }: { filters: Filters; setFilters: (f: Filters) => void; demographics: boolean }) {
+export default function Controls({ filters: f, setFilters, demographics, source }: { filters: Filters; setFilters: (f: Filters) => void; demographics: boolean; source?: string }) {
   const set = (p: Partial<Filters>) => setFilters({ ...f, ...p });
   return (
     <details className="panel">
       <summary>Show cars carrying</summary>
-      {!demographics && <p className="muted">The 2020 MOVES data has no ages or genders, so these scenarios filter by riders on board only.</p>}
+      {!demographics && <p className="muted">{source === 'handyrides' ? 'HandyRides plans have' : 'The 2020 MOVES data has'} no ages or genders, so these scenarios filter by riders on board only.</p>}
       <label className="row">Riders' age
         <select disabled={!demographics} value={f.age} onChange={e => set({ age: e.target.value as Filters['age'] })}>
           <option value="all">Any age</option><option value="child">Children (under 18)</option><option value="adult">Adults (18–64)</option><option value="senior">Seniors (65+)</option>
