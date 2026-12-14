@@ -30,10 +30,12 @@ export function scenarioFromHandyRides(vopText: string, bobText: string | null, 
   if ([iv, ila, ilo, it, ity].some(i => i < 0)) throw new Error('This does not look like a HandyRides VOP_LONG.csv (needs veh, Lat, Lng, Time, Type).');
   // ---- BoB (optional) ----
   let nTrips = 0; const T: Trips = { name: [], age: [], female: [], tier: [], o: [], d: [], school: [], pav: [], req: [], pick: [], drop: [], veh: [], olat: [], olon: [], dlat: [], dlon: [] };
+  const idOf = new Map<string, number>();   // RiderID -> BoB row (HandyRides v0.15.3 lists riders by RiderID)
   if (bobText) {
     const B = splitCSV(bobText); const h = B.head;
     const a = col(h, 'oLat'), b = col(h, 'oLng', 'oLon'), c = col(h, 'oTime'), d = col(h, 'dLat'), e = col(h, 'dLng', 'dLon'), p = col(h, 'Prob AV');
     if ([a, b, c, d, e].some(i => i < 0)) throw new Error('The BoB file needs oLat, oLng, oTime, dLat and dLng columns.');
+    const ri = col(h, 'RiderID'); if (ri >= 0) B.rows.forEach((r, k) => idOf.set(r[ri].trim(), k));
     B.rows.forEach((r, k) => {
       T.name.push(`Trip ${k + 1}`); T.olat.push(+r[a]); T.olon.push(+r[b]); T.req.push(Math.round(+r[c] * 60)); T.dlat.push(+r[d]); T.dlon.push(+r[e]);
       T.pav!.push(p >= 0 ? +r[p] : -1);
@@ -54,7 +56,8 @@ export function scenarioFromHandyRides(vopText: string, bobText: string | null, 
       const t0 = +A[it] * 60, t1 = +Bp[it] * 60; if (t1 < t0) continue;
       const la0 = +A[ila], lo0 = +A[ilo], la1 = +Bp[ila], lo1 = +Bp[ilo];
       if (t1 === t0 && la0 === la1 && lo0 === lo1) continue;
-      const riders = ty === 'service' && ir >= 0 && A[ir] ? A[ir].split('|').map(x => +x - 1).filter(x => x >= 0) : [];
+      // riders: RiderIDs (v0.15.3) when the BoB has them, otherwise 1-based BoB row numbers (v0.5.x)
+      const riders = ty === 'service' && ir >= 0 && A[ir] ? A[ir].split('|').map(x => { x = x.trim(); const k = idOf.get(x); return k !== undefined ? k : /^\d+$/.test(x) ? +x - 1 : -1; }).filter(x => x >= 0) : [];
       riders.forEach(r => { if (r + 1 > maxRider) maxRider = r + 1; });
       const mi = 1.2 * havMi(la0, lo0, la1, lo1);
       if (ty === 'service') { occMi += mi; if (ig >= 0) groups.add(A[ig]); } else emptyMi += mi;

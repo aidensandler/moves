@@ -1,5 +1,5 @@
 {
- "source": "HandyRides v0.15.3 runs in the Team 12 deck v11 (slides 10-15 and 21-26) and the 2027 runs (screenshots of 14 Dec 2026)",
+ "source": "HandyRides v0.15.3 (the version from the team, 14 Dec 2026), run on the eight team books with capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on and Reduce empty miles off (Prof. Kornhauser advised against it)",
  "runs": [
   {
    "city": "mercer",
@@ -9,12 +9,16 @@
    "groups": 748,
    "avo": 1.34,
    "fleet": 16,
-   "service": null,
-   "empty": 439,
-   "depotEmpty": null,
-   "loiter": null,
-   "depot": null,
-   "exact": true
+   "service": 914,
+   "empty": 531,
+   "depotEmpty": 18,
+   "loiter": 20357,
+   "depot": [
+    40.352779,
+    -74.658924
+   ],
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "mercer",
@@ -33,7 +37,7 @@
     -74.645676
    ],
    "exact": true,
-   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on"
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "mercer",
@@ -44,14 +48,15 @@
    "avo": 1.61,
    "fleet": 601,
    "service": 86750,
-   "empty": 16527,
-   "depotEmpty": 2258,
-   "loiter": 651175,
+   "empty": 21568,
+   "depotEmpty": 2752,
+   "loiter": 637557,
    "depot": [
     40.273544,
     -74.718982
    ],
-   "exact": true
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "mercer",
@@ -69,7 +74,8 @@
     40.261311,
     -74.698613
    ],
-   "exact": false
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "montgomery",
@@ -80,14 +86,15 @@
    "avo": 1.35,
    "fleet": 32,
    "service": 1187,
-   "empty": 404,
-   "depotEmpty": 30,
-   "loiter": 45324,
+   "empty": 477,
+   "depotEmpty": 32,
+   "loiter": 45072,
    "depot": [
     40.007051,
     -75.280424
    ],
-   "exact": true
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "montgomery",
@@ -106,7 +113,7 @@
     -75.296024
    ],
    "exact": true,
-   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on"
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "montgomery",
@@ -115,16 +122,17 @@
    "groups0": 21586,
    "groups": 15227,
    "avo": 1.64,
-   "fleet": 755,
+   "fleet": 752,
    "service": 84880,
-   "empty": 15453,
-   "depotEmpty": 2716,
-   "loiter": 905112,
+   "empty": 19816,
+   "depotEmpty": 3436,
+   "loiter": 887416,
    "depot": [
     40.070183,
     -75.28379
    ],
-   "exact": true
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   },
   {
    "city": "montgomery",
@@ -142,7 +150,8 @@
     40.083773,
     -75.25345
    ],
-   "exact": false
+   "exact": true,
+   "settings": "capacity 5, walk 5 min, inconvenience 33%, 30 mph, Speed Profile on, Reduce empty miles off"
   }
  ]
 }

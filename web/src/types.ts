@@ -30,4 +30,4 @@ export interface IndexEntry { id: string; source: Source; city: string; fleet: n
   bob?: string; seats?: number; mph?: number; planned_fleet?: number; label?: string;
   trips: number; served_share: number; trips_per_vehicle: number; avo: number; avg_wait_min: number; deadhead_share: number; avo_all_miles?: number }
 export interface DataIndex { cities: Record<string, { name: string; center: [number, number]; zoom: number }>; scenarios: IndexEntry[] }
-export const SOURCE_LABEL: Record<Source, string> = { report: 'Team report (2020 MOVES data)', handyrides: 'HandyRides plans (v0.5.3)', synthetic: '2026 synthetic population' };
+export const SOURCE_LABEL: Record<Source, string> = { report: 'Team report (2020 MOVES data)', handyrides: 'HandyRides plans (v0.15.3)', synthetic: '2026 synthetic population' };
