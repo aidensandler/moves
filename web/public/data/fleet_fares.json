@@ -1,0 +1,1168 @@
+{
+ "target": 0.95,
+ "ratio": {
+  "7": 1.0,
+  "6": 0.93,
+  "5": 0.85,
+  "2": 0.6
+ },
+ "rows": [
+  {
+   "city": "mercer",
+   "year": 2026,
+   "planned": 20,
+   "trips": 1001,
+   "people": 405,
+   "kiosks": 31,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 10
+     },
+     "fleet": 10,
+     "capital": 1200000,
+     "annual": 3160241,
+     "cost_per_trip": 10.55,
+     "break_even": 10.88,
+     "served": 0.965,
+     "avo": 0.866,
+     "rideshare": 0.5901
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 10
+     },
+     "fleet": 10,
+     "capital": 1116000,
+     "annual": 3135321,
+     "cost_per_trip": 10.38,
+     "break_even": 10.71,
+     "served": 0.973,
+     "avo": 0.876,
+     "rideshare": 0.5934
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 10
+     },
+     "fleet": 10,
+     "capital": 1020000,
+     "annual": 3107016,
+     "cost_per_trip": 10.4,
+     "break_even": 10.72,
+     "served": 0.963,
+     "avo": 0.86,
+     "rideshare": 0.5882
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 14
+     },
+     "fleet": 14,
+     "capital": 1008000,
+     "annual": 3874733,
+     "cost_per_trip": 12.95,
+     "break_even": 13.35,
+     "served": 0.964,
+     "avo": 0.807,
+     "rideshare": 0.5492
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 1,
+      "6": 3,
+      "5": 6
+     },
+     "fleet": 10,
+     "capital": 1066800,
+     "annual": 3120822,
+     "cost_per_trip": 10.42,
+     "break_even": 10.74,
+     "served": 0.965,
+     "avo": 0.866,
+     "rideshare": 0.5901
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 1,
+      "6": 1,
+      "5": 8,
+      "2": 10
+     },
+     "fleet": 20,
+     "capital": 1767600,
+     "annual": 5238554,
+     "cost_per_trip": 17.49,
+     "break_even": 18.03,
+     "served": 0.965,
+     "avo": 0.884,
+     "rideshare": 0.5901
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 2,
+      "5": 15
+     },
+     "fleet": 17,
+     "capital": 1770000,
+     "annual": 4661248,
+     "cost_per_trip": 15.57,
+     "break_even": 16.05,
+     "served": 0.965,
+     "avo": 0.916,
+     "rideshare": 0.5901
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 9,
+      "2": 10
+     },
+     "fleet": 19,
+     "capital": 1800000,
+     "annual": 5052827,
+     "cost_per_trip": 16.87,
+     "break_even": 17.39,
+     "served": 0.965,
+     "avo": 0.886,
+     "rideshare": 0.5901
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 16
+     },
+     "fleet": 16,
+     "capital": 1920000,
+     "annual": 4509924,
+     "cost_per_trip": 15.06,
+     "break_even": 15.53,
+     "served": 0.965,
+     "avo": 0.933,
+     "rideshare": 0.5901
+    }
+   ],
+   "best": "All 6-seat"
+  },
+  {
+   "city": "mercer",
+   "year": 2027,
+   "planned": 200,
+   "trips": 10003,
+   "people": 3453,
+   "kiosks": 176,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 166
+     },
+     "fleet": 166,
+     "capital": 13280000,
+     "annual": 11842875,
+     "cost_per_trip": 4.01,
+     "break_even": 4.13,
+     "served": 0.9524,
+     "avo": 1.374,
+     "rideshare": 0.7933
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 178
+     },
+     "fleet": 178,
+     "capital": 13243200,
+     "annual": 12163863,
+     "cost_per_trip": 4.12,
+     "break_even": 4.25,
+     "served": 0.9526,
+     "avo": 1.348,
+     "rideshare": 0.7898
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 192
+     },
+     "fleet": 192,
+     "capital": 13056000,
+     "annual": 12498385,
+     "cost_per_trip": 4.24,
+     "break_even": 4.37,
+     "served": 0.9515,
+     "avo": 1.318,
+     "rideshare": 0.7881
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 310
+     },
+     "fleet": 310,
+     "capital": 14880000,
+     "annual": 16487929,
+     "cost_per_trip": 5.59,
+     "break_even": 5.76,
+     "served": 0.9516,
+     "avo": 1.043,
+     "rideshare": 0.7831
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 148,
+      "6": 11,
+      "5": 7
+     },
+     "fleet": 166,
+     "capital": 13134400,
+     "annual": 11798514,
+     "cost_per_trip": 3.99,
+     "break_even": 4.12,
+     "served": 0.9524,
+     "avo": 1.374,
+     "rideshare": 0.7933
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 95,
+      "6": 13,
+      "5": 77,
+      "2": 74
+     },
+     "fleet": 259,
+     "capital": 17355200,
+     "annual": 15536698,
+     "cost_per_trip": 5.26,
+     "break_even": 5.42,
+     "served": 0.9524,
+     "avo": 1.329,
+     "rideshare": 0.7933
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 107,
+      "5": 147
+     },
+     "fleet": 254,
+     "capital": 18556000,
+     "annual": 15757705,
+     "cost_per_trip": 5.34,
+     "break_even": 5.5,
+     "served": 0.9524,
+     "avo": 1.387,
+     "rideshare": 0.7933
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 150,
+      "2": 76
+     },
+     "fleet": 226,
+     "capital": 15648000,
+     "annual": 14129692,
+     "cost_per_trip": 4.78,
+     "break_even": 4.93,
+     "served": 0.9524,
+     "avo": 1.337,
+     "rideshare": 0.7933
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 208
+     },
+     "fleet": 208,
+     "capital": 16640000,
+     "annual": 13956253,
+     "cost_per_trip": 4.73,
+     "break_even": 4.87,
+     "served": 0.9524,
+     "avo": 1.396,
+     "rideshare": 0.7933
+    }
+   ],
+   "best": "Mixed, right-sized 7-seat plan"
+  },
+  {
+   "city": "mercer",
+   "year": 2028,
+   "planned": 500,
+   "trips": 25000,
+   "people": 8382,
+   "kiosks": 369,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 552
+     },
+     "fleet": 552,
+     "capital": 30360000,
+     "annual": 28273276,
+     "cost_per_trip": 3.84,
+     "break_even": 3.96,
+     "served": 0.9504,
+     "avo": 1.269,
+     "rideshare": 0.7276
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 567
+     },
+     "fleet": 567,
+     "capital": 29002050,
+     "annual": 28038958,
+     "cost_per_trip": 3.81,
+     "break_even": 3.93,
+     "served": 0.95,
+     "avo": 1.261,
+     "rideshare": 0.7278
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 591
+     },
+     "fleet": 591,
+     "capital": 27629250,
+     "annual": 27983275,
+     "cost_per_trip": 3.79,
+     "break_even": 3.91,
+     "served": 0.9518,
+     "avo": 1.246,
+     "rideshare": 0.726
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 992
+     },
+     "fleet": 992,
+     "capital": 32736000,
+     "annual": 37401404,
+     "cost_per_trip": 5.08,
+     "break_even": 5.24,
+     "served": 0.9502,
+     "avo": 1.097,
+     "rideshare": 0.7053
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 195,
+      "6": 89,
+      "5": 262,
+      "2": 6
+     },
+     "fleet": 552,
+     "capital": 27723850,
+     "annual": 27311848,
+     "cost_per_trip": 3.71,
+     "break_even": 3.82,
+     "served": 0.9504,
+     "avo": 1.269,
+     "rideshare": 0.7276
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 96,
+      "6": 46,
+      "5": 206,
+      "2": 278
+     },
+     "fleet": 626,
+     "capital": 26437400,
+     "annual": 28046015,
+     "cost_per_trip": 3.81,
+     "break_even": 3.93,
+     "served": 0.9504,
+     "avo": 1.192,
+     "rideshare": 0.7276
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 126,
+      "5": 463
+     },
+     "fleet": 589,
+     "capital": 28575250,
+     "annual": 28292824,
+     "cost_per_trip": 3.84,
+     "break_even": 3.96,
+     "served": 0.9504,
+     "avo": 1.218,
+     "rideshare": 0.7276
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 344,
+      "2": 274
+     },
+     "fleet": 618,
+     "capital": 27962000,
+     "annual": 28400359,
+     "cost_per_trip": 3.86,
+     "break_even": 3.98,
+     "served": 0.9504,
+     "avo": 1.2,
+     "rideshare": 0.7276
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 593
+     },
+     "fleet": 593,
+     "capital": 32615000,
+     "annual": 29842176,
+     "cost_per_trip": 4.05,
+     "break_even": 4.18,
+     "served": 0.9504,
+     "avo": 1.23,
+     "rideshare": 0.7276
+    }
+   ],
+   "best": "Mixed, right-sized 7-seat plan"
+  },
+  {
+   "city": "mercer",
+   "year": 2030,
+   "planned": 2000,
+   "trips": 100002,
+   "people": 31680,
+   "kiosks": 821,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 3187
+     },
+     "fleet": 3187,
+     "capital": 111545000,
+     "annual": 113497437,
+     "cost_per_trip": 3.85,
+     "break_even": 3.97,
+     "served": 0.9502,
+     "avo": 1.392,
+     "rideshare": 0.8007
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 3375
+     },
+     "fleet": 3375,
+     "capital": 109856250,
+     "annual": 115601451,
+     "cost_per_trip": 3.92,
+     "break_even": 4.05,
+     "served": 0.9503,
+     "avo": 1.381,
+     "rideshare": 0.7997
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 3468
+     },
+     "fleet": 3468,
+     "capital": 103173000,
+     "annual": 114597890,
+     "cost_per_trip": 3.89,
+     "break_even": 4.01,
+     "served": 0.9507,
+     "avo": 1.365,
+     "rideshare": 0.7989
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 4406
+     },
+     "fleet": 4406,
+     "capital": 92526000,
+     "annual": 126997012,
+     "cost_per_trip": 4.31,
+     "break_even": 4.44,
+     "served": 0.9502,
+     "avo": 1.148,
+     "rideshare": 0.7905
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 1507,
+      "6": 391,
+      "5": 1142,
+      "2": 147
+     },
+     "fleet": 3187,
+     "capital": 102533550,
+     "annual": 110039674,
+     "cost_per_trip": 3.74,
+     "break_even": 3.85,
+     "served": 0.9502,
+     "avo": 1.392,
+     "rideshare": 0.8007
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 747,
+      "6": 180,
+      "5": 708,
+      "2": 1026
+     },
+     "fleet": 2661,
+     "capital": 74613000,
+     "annual": 91473619,
+     "cost_per_trip": 3.11,
+     "break_even": 3.2,
+     "served": 0.9502,
+     "avo": 1.305,
+     "rideshare": 0.8007
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 879,
+      "5": 1749
+     },
+     "fleet": 2628,
+     "capital": 82797750,
+     "annual": 94877236,
+     "cost_per_trip": 3.22,
+     "break_even": 3.32,
+     "served": 0.9502,
+     "avo": 1.328,
+     "rideshare": 0.8007
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 1623,
+      "2": 1039
+     },
+     "fleet": 2662,
+     "capital": 78624000,
+     "annual": 93003571,
+     "cost_per_trip": 3.16,
+     "break_even": 3.25,
+     "served": 0.9502,
+     "avo": 1.319,
+     "rideshare": 0.8007
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 2645
+     },
+     "fleet": 2645,
+     "capital": 92575000,
+     "annual": 99359090,
+     "cost_per_trip": 3.37,
+     "break_even": 3.48,
+     "served": 0.9502,
+     "avo": 1.345,
+     "rideshare": 0.8007
+    }
+   ],
+   "best": "Size-aware: smallest model that fits"
+  },
+  {
+   "city": "montgomery",
+   "year": 2026,
+   "planned": 20,
+   "trips": 1002,
+   "people": 395,
+   "kiosks": 45,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 20
+     },
+     "fleet": 20,
+     "capital": 2400000,
+     "annual": 5455196,
+     "cost_per_trip": 18.48,
+     "break_even": 19.06,
+     "served": 0.9501,
+     "avo": 0.904,
+     "rideshare": 0.4632
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 21
+     },
+     "fleet": 21,
+     "capital": 2343600,
+     "annual": 5632693,
+     "cost_per_trip": 18.99,
+     "break_even": 19.57,
+     "served": 0.9551,
+     "avo": 0.901,
+     "rideshare": 0.4608
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 22
+     },
+     "fleet": 22,
+     "capital": 2244000,
+     "annual": 5798667,
+     "cost_per_trip": 19.24,
+     "break_even": 19.84,
+     "served": 0.9701,
+     "avo": 0.908,
+     "rideshare": 0.4671
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 26
+     },
+     "fleet": 26,
+     "capital": 1872000,
+     "annual": 6471073,
+     "cost_per_trip": 21.84,
+     "break_even": 22.51,
+     "served": 0.9541,
+     "avo": 0.862,
+     "rideshare": 0.4435
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 1,
+      "6": 3,
+      "5": 16
+     },
+     "fleet": 20,
+     "capital": 2086800,
+     "annual": 5367846,
+     "cost_per_trip": 18.19,
+     "break_even": 18.75,
+     "served": 0.9501,
+     "avo": 0.904,
+     "rideshare": 0.4632
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 1,
+      "6": 1,
+      "5": 12,
+      "2": 22
+     },
+     "fleet": 36,
+     "capital": 3039600,
+     "annual": 8718885,
+     "cost_per_trip": 29.54,
+     "break_even": 30.46,
+     "served": 0.9501,
+     "avo": 0.91,
+     "rideshare": 0.4632
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 2,
+      "5": 28
+     },
+     "fleet": 30,
+     "capital": 3096000,
+     "annual": 7572128,
+     "cost_per_trip": 25.66,
+     "break_even": 26.45,
+     "served": 0.9501,
+     "avo": 0.95,
+     "rideshare": 0.4632
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 13,
+      "2": 22
+     },
+     "fleet": 35,
+     "capital": 3144000,
+     "annual": 8550528,
+     "cost_per_trip": 28.97,
+     "break_even": 29.87,
+     "served": 0.9501,
+     "avo": 0.913,
+     "rideshare": 0.4632
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 30
+     },
+     "fleet": 30,
+     "capital": 3600000,
+     "annual": 7707745,
+     "cost_per_trip": 26.12,
+     "break_even": 26.93,
+     "served": 0.9501,
+     "avo": 0.953,
+     "rideshare": 0.4632
+    }
+   ],
+   "best": "Mixed, right-sized 7-seat plan"
+  },
+  {
+   "city": "montgomery",
+   "year": 2027,
+   "planned": 200,
+   "trips": 10002,
+   "people": 3611,
+   "kiosks": 163,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 213
+     },
+     "fleet": 213,
+     "capital": 17040000,
+     "annual": 14399810,
+     "cost_per_trip": 4.87,
+     "break_even": 5.02,
+     "served": 0.9531,
+     "avo": 1.293,
+     "rideshare": 0.7604
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 226
+     },
+     "fleet": 226,
+     "capital": 16814400,
+     "annual": 14678260,
+     "cost_per_trip": 4.98,
+     "break_even": 5.14,
+     "served": 0.9503,
+     "avo": 1.283,
+     "rideshare": 0.7591
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 226
+     },
+     "fleet": 226,
+     "capital": 15368000,
+     "annual": 14264126,
+     "cost_per_trip": 4.81,
+     "break_even": 4.96,
+     "served": 0.9557,
+     "avo": 1.257,
+     "rideshare": 0.7573
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 317
+     },
+     "fleet": 317,
+     "capital": 15216000,
+     "annual": 16867899,
+     "cost_per_trip": 5.71,
+     "break_even": 5.88,
+     "served": 0.953,
+     "avo": 1.064,
+     "rideshare": 0.7486
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 147,
+      "6": 25,
+      "5": 39,
+      "2": 2
+     },
+     "fleet": 213,
+     "capital": 16368000,
+     "annual": 14195276,
+     "cost_per_trip": 4.8,
+     "break_even": 4.95,
+     "served": 0.9531,
+     "avo": 1.293,
+     "rideshare": 0.7604
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 78,
+      "6": 21,
+      "5": 67,
+      "2": 91
+     },
+     "fleet": 257,
+     "capital": 16726400,
+     "annual": 15447448,
+     "cost_per_trip": 5.23,
+     "break_even": 5.39,
+     "served": 0.9531,
+     "avo": 1.226,
+     "rideshare": 0.7604
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 95,
+      "5": 148
+     },
+     "fleet": 243,
+     "capital": 17664000,
+     "annual": 15371124,
+     "cost_per_trip": 5.2,
+     "break_even": 5.36,
+     "served": 0.9531,
+     "avo": 1.269,
+     "rideshare": 0.7604
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 153,
+      "2": 91
+     },
+     "fleet": 244,
+     "capital": 16608000,
+     "annual": 15054375,
+     "cost_per_trip": 5.09,
+     "break_even": 5.25,
+     "served": 0.9531,
+     "avo": 1.24,
+     "rideshare": 0.7604
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 226
+     },
+     "fleet": 226,
+     "capital": 18080000,
+     "annual": 15062623,
+     "cost_per_trip": 5.1,
+     "break_even": 5.25,
+     "served": 0.9531,
+     "avo": 1.285,
+     "rideshare": 0.7604
+    }
+   ],
+   "best": "Mixed, right-sized 7-seat plan"
+  },
+  {
+   "city": "montgomery",
+   "year": 2028,
+   "planned": 500,
+   "trips": 25000,
+   "people": 8590,
+   "kiosks": 372,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 556
+     },
+     "fleet": 556,
+     "capital": 30580000,
+     "annual": 28475930,
+     "cost_per_trip": 3.86,
+     "break_even": 3.98,
+     "served": 0.9514,
+     "avo": 1.194,
+     "rideshare": 0.7172
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 573
+     },
+     "fleet": 573,
+     "capital": 29308950,
+     "annual": 28309364,
+     "cost_per_trip": 3.84,
+     "break_even": 3.96,
+     "served": 0.9502,
+     "avo": 1.187,
+     "rideshare": 0.7138
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 609
+     },
+     "fleet": 609,
+     "capital": 28470750,
+     "annual": 28636450,
+     "cost_per_trip": 3.89,
+     "break_even": 4.01,
+     "served": 0.9504,
+     "avo": 1.174,
+     "rideshare": 0.7114
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 886
+     },
+     "fleet": 886,
+     "capital": 29238000,
+     "annual": 34200911,
+     "cost_per_trip": 4.64,
+     "break_even": 4.79,
+     "served": 0.9501,
+     "avo": 1.062,
+     "rideshare": 0.6982
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 270,
+      "6": 97,
+      "5": 188,
+      "2": 1
+     },
+     "fleet": 556,
+     "capital": 28633550,
+     "annual": 27764599,
+     "cost_per_trip": 3.77,
+     "break_even": 3.88,
+     "served": 0.9514,
+     "avo": 1.194,
+     "rideshare": 0.7172
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 160,
+      "6": 53,
+      "5": 215,
+      "2": 268
+     },
+     "fleet": 696,
+     "capital": 30406200,
+     "annual": 30609149,
+     "cost_per_trip": 4.15,
+     "break_even": 4.28,
+     "served": 0.9514,
+     "avo": 1.147,
+     "rideshare": 0.7172
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 186,
+      "5": 461
+     },
+     "fleet": 647,
+     "capital": 31781750,
+     "annual": 30382173,
+     "cost_per_trip": 4.12,
+     "break_even": 4.25,
+     "served": 0.9514,
+     "avo": 1.166,
+     "rideshare": 0.7172
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 420,
+      "2": 272
+     },
+     "fleet": 692,
+     "capital": 32076000,
+     "annual": 31046030,
+     "cost_per_trip": 4.21,
+     "break_even": 4.34,
+     "served": 0.9514,
+     "avo": 1.164,
+     "rideshare": 0.7172
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 653
+     },
+     "fleet": 653,
+     "capital": 35915000,
+     "annual": 31954326,
+     "cost_per_trip": 4.33,
+     "break_even": 4.47,
+     "served": 0.9514,
+     "avo": 1.184,
+     "rideshare": 0.7172
+    }
+   ],
+   "best": "Mixed, right-sized 7-seat plan"
+  },
+  {
+   "city": "montgomery",
+   "year": 2030,
+   "planned": 2000,
+   "trips": 100000,
+   "people": 33164,
+   "kiosks": 493,
+   "options": [
+    {
+     "name": "All 7-seat",
+     "vehicles": {
+      "7": 3062
+     },
+     "fleet": 3062,
+     "capital": 107170000,
+     "annual": 106881648,
+     "cost_per_trip": 3.63,
+     "break_even": 3.74,
+     "served": 0.9503,
+     "avo": 1.481,
+     "rideshare": 0.8609
+    },
+    {
+     "name": "All 6-seat",
+     "vehicles": {
+      "6": 3250
+     },
+     "fleet": 3250,
+     "capital": 105787500,
+     "annual": 109315673,
+     "cost_per_trip": 3.71,
+     "break_even": 3.82,
+     "served": 0.9506,
+     "avo": 1.456,
+     "rideshare": 0.8602
+    },
+    {
+     "name": "All 5-seat",
+     "vehicles": {
+      "5": 3452
+     },
+     "fleet": 3452,
+     "capital": 102697000,
+     "annual": 111459142,
+     "cost_per_trip": 3.78,
+     "break_even": 3.9,
+     "served": 0.9501,
+     "avo": 1.426,
+     "rideshare": 0.86
+    },
+    {
+     "name": "All 2-seat (robotaxi)",
+     "vehicles": {
+      "2": 4250
+     },
+     "fleet": 4250,
+     "capital": 89250000,
+     "annual": 121488390,
+     "cost_per_trip": 4.12,
+     "break_even": 4.25,
+     "served": 0.9508,
+     "avo": 1.136,
+     "rideshare": 0.8548
+    },
+    {
+     "name": "Mixed, right-sized 7-seat plan",
+     "vehicles": {
+      "7": 2442,
+      "6": 160,
+      "5": 374,
+      "2": 86
+     },
+     "fleet": 3062,
+     "capital": 103610500,
+     "annual": 105585175,
+     "cost_per_trip": 3.58,
+     "break_even": 3.69,
+     "served": 0.9503,
+     "avo": 1.481,
+     "rideshare": 0.8609
+    },
+    {
+     "name": "Size-aware: smallest model that fits",
+     "vehicles": {
+      "7": 1418,
+      "6": 126,
+      "5": 537,
+      "2": 606
+     },
+     "fleet": 2687,
+     "capital": 82433050,
+     "annual": 92098349,
+     "cost_per_trip": 3.13,
+     "break_even": 3.22,
+     "served": 0.9503,
+     "avo": 1.409,
+     "rideshare": 0.8609
+    },
+    {
+     "name": "Size-aware: 5-seat minimum",
+     "vehicles": {
+      "7": 1523,
+      "5": 1142
+     },
+     "fleet": 2665,
+     "capital": 87279500,
+     "annual": 93989806,
+     "cost_per_trip": 3.19,
+     "break_even": 3.29,
+     "served": 0.9503,
+     "avo": 1.423,
+     "rideshare": 0.8609
+    },
+    {
+     "name": "Size-aware: 2- and 7-seat only",
+     "vehicles": {
+      "7": 2050,
+      "2": 635
+     },
+     "fleet": 2685,
+     "capital": 85085000,
+     "annual": 93034220,
+     "cost_per_trip": 3.16,
+     "break_even": 3.26,
+     "served": 0.9503,
+     "avo": 1.422,
+     "rideshare": 0.8609
+    },
+    {
+     "name": "Size-aware: all 7-seat (same chaining)",
+     "vehicles": {
+      "7": 2662
+     },
+     "fleet": 2662,
+     "capital": 93170000,
+     "annual": 96371070,
+     "cost_per_trip": 3.27,
+     "break_even": 3.37,
+     "served": 0.9503,
+     "avo": 1.444,
+     "rideshare": 0.8609
+    }
+   ],
+   "best": "Size-aware: smallest model that fits"
+  }
+ ]
+}
