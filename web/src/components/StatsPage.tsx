@@ -8,6 +8,8 @@ import SchoolSavings from './SchoolSavings';
 import TripTypeChart from './TripTypeChart';
 import FleetSize from './FleetSize';
 import HandyRides153 from './HandyRides153';
+import TripLengths from './TripLengths';
+import FleetMix from './FleetMix';
 import { tripTypes } from '../tripTypes';
 import type { FleetPlan } from '../optimize';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -38,6 +40,8 @@ export default function StatsPage({ sc, entry, index, log, plans }: { sc: Scenar
       <dl className="kpis">{kpi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <FleetSize sc={sc} plans={plans} />
       {(rep || hr) && <HandyRides153 city={entry.city} index={index} />}
+      {(rep || hr) && <FleetMix city={entry.city} />}
+      {(rep || hr) && <TripLengths />}
       <TripTypeChart sc={sc} />
       <div className="charts">
         <figure><figcaption>Trips requested and served by hour</figcaption>
