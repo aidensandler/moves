@@ -7,6 +7,7 @@ import Sensitivity from './Sensitivity';
 import SchoolSavings from './SchoolSavings';
 import TripTypeChart from './TripTypeChart';
 import FleetSize from './FleetSize';
+import HandyRides153 from './HandyRides153';
 import { tripTypes } from '../tripTypes';
 import type { FleetPlan } from '../optimize';
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -36,6 +37,7 @@ export default function StatsPage({ sc, entry, index, log, plans }: { sc: Scenar
       <p className="lede">Cars carry up to {p.capacity} riders at {p.speed_mph} mph, wait up to {p.window_min} minutes to group riders leaving the same {p.cell_mi}-mile kiosk area, allow {Math.round(p.circuity * 100)}% extra ride distance for sharing, and spend {p.dwell_s} seconds at each stop. A group the nearest car cannot reach within {p.max_wait_min} minutes is not served.</p>}
       <dl className="kpis">{kpi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <FleetSize sc={sc} plans={plans} />
+      {(rep || hr) && <HandyRides153 city={entry.city} index={index} />}
       <TripTypeChart sc={sc} />
       <div className="charts">
         <figure><figcaption>Trips requested and served by hour</figcaption>

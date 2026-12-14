@@ -44,9 +44,9 @@ export class Fleet {
     if (!blocks.length) return;
     blocks.sort((x, y) => x.t0 - y.t0);
     // depots: k-means of block starts
-    const k = Math.min(4, Math.max(1, Math.round(this.n / 500)));
-    let C = blocks.filter((_, i) => i % Math.max(1, Math.floor(blocks.length / k)) === 0).slice(0, k).map(b => [b.a[0], b.a[1]]);
-    for (let it = 0; it < 12; it++) {
+    const k = sc.meta.depotAt ? 1 : Math.min(4, Math.max(1, Math.round(this.n / 500)));
+    let C = sc.meta.depotAt ? [[sc.meta.depotAt[0], sc.meta.depotAt[1]]] : blocks.filter((_, i) => i % Math.max(1, Math.floor(blocks.length / k)) === 0).slice(0, k).map(b => [b.a[0], b.a[1]]);
+    for (let it = 0; it < (sc.meta.depotAt ? 0 : 12); it++) {   // HandyRides' depot is used as given
       const s = C.map(() => [0, 0, 0]);
       for (const b of blocks) { const j = nearest(C, b.a[0], b.a[1]); s[j][0] += b.a[0]; s[j][1] += b.a[1]; s[j][2]++; }
       C = C.map((c, j) => (s[j][2] ? [s[j][0] / s[j][2], s[j][1] / s[j][2]] : c));

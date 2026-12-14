@@ -986,14 +986,15 @@
    "seats": 4,
    "mph": 20,
    "planned_fleet": 20,
-   "label": "Team BoB 2026: Princeton core (planned 20 cars): HandyRides 16 cars",
+   "label": "Team BoB 2026: Princeton core (planned 20 cars): HandyRides 0.5.3 16 cars, 0.15.3 16",
    "order": 2026,
    "trips": 1001,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2026
   },
   {
    "id": "H_team_Mercer_2027",
@@ -1005,14 +1006,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 200,
-   "label": "Team BoB 2027: Greater Princeton (planned 200 cars): HandyRides 238 cars",
+   "label": "Team BoB 2027: Greater Princeton (planned 200 cars): HandyRides 0.5.3 238 cars",
    "order": 2027,
    "trips": 10003,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2027
   },
   {
    "id": "H_team_Mercer_2028",
@@ -1024,14 +1026,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 500,
-   "label": "Team BoB 2028: Route 1 corridor (planned 500 cars): HandyRides 610 cars",
+   "label": "Team BoB 2028: Route 1 corridor (planned 500 cars): HandyRides 0.5.3 610 cars, 0.15.3 601",
    "order": 2028,
    "trips": 25000,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2028
   },
   {
    "id": "H_team_Mercer_2030",
@@ -1043,14 +1046,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 2000,
-   "label": "Team BoB 2030: All of Mercer (planned 2,000 cars): HandyRides 3,067 cars",
+   "label": "Team BoB 2030: All of Mercer (planned 2,000 cars): HandyRides 0.5.3 3,067 cars, 0.15.3 3,063",
    "order": 2030,
    "trips": 100002,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2030
   },
   {
    "id": "H_prof_Mercer_1000CH",
@@ -1081,14 +1085,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 20,
-   "label": "Team BoB 2026: Ardmore core (planned 20 cars): HandyRides 31 cars",
+   "label": "Team BoB 2026: Ardmore core (planned 20 cars): HandyRides 0.5.3 31 cars, 0.15.3 32",
    "order": 2026,
    "trips": 1002,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2026
   },
   {
    "id": "H_team_Montgomery_2027",
@@ -1100,14 +1105,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 200,
-   "label": "Team BoB 2027: Main Line and King of Prussia (planned 200 cars): HandyRides 237 cars",
+   "label": "Team BoB 2027: Main Line and King of Prussia (planned 200 cars): HandyRides 0.5.3 237 cars",
    "order": 2027,
    "trips": 10002,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2027
   },
   {
    "id": "H_team_Montgomery_2028",
@@ -1119,14 +1125,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 500,
-   "label": "Team BoB 2028: Main Line to Norristown (planned 500 cars): HandyRides 723 cars",
+   "label": "Team BoB 2028: Main Line to Norristown (planned 500 cars): HandyRides 0.5.3 723 cars, 0.15.3 755",
    "order": 2028,
    "trips": 25000,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2028
   },
   {
    "id": "H_team_Montgomery_2030",
@@ -1138,14 +1145,15 @@
    "seats": 7,
    "mph": 20,
    "planned_fleet": 2000,
-   "label": "Team BoB 2030: Southeastern Montgomery (planned 2,000 cars): HandyRides 3,098 cars",
+   "label": "Team BoB 2030: Southeastern Montgomery (planned 2,000 cars): HandyRides 0.5.3 3,098 cars, 0.15.3 3,098",
    "order": 2030,
    "trips": 100000,
    "served_share": 1.0,
    "trips_per_vehicle": 0,
    "avo": 0,
    "avg_wait_min": 0,
-   "deadhead_share": 0
+   "deadhead_share": 0,
+   "year": 2030
   }
  ]
 }

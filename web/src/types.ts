@@ -15,7 +15,7 @@ export interface Stats {
 }
 export interface Scenario {
   stats: Stats; trips: Trips; legs: Leg[];
-  meta: { fleet: number; source?: Source; city?: string; year?: number; stage?: string; center?: [number, number]; params: { speed_mph: number; capacity: number; circuity: number; dwell_s: number; window_min: number; cell_mi: number; max_wait_min: number } };
+  meta: { fleet: number; source?: Source; city?: string; year?: number; stage?: string; center?: [number, number]; depotAt?: [number, number]; params: { speed_mph: number; capacity: number; circuity: number; dwell_s: number; window_min: number; cell_mi: number; max_wait_min: number } };
 }
 export interface ScenarioRow extends Omit<Stats, 'vehicles_busy_5min' | 'hourly_requests' | 'hourly_served' | 'occupancy_hours' | 'by_tier'> { day: string; fleet: number }
 export type AgeGroup = 'all' | 'child' | 'adult' | 'senior';

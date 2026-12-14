@@ -28,7 +28,21 @@ async function gunzipText(file: string): Promise<string> {
   if (!r.ok || !r.body) throw new Error(`Could not load ${file}`);
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
 }
-async function loadScenario(e: IndexEntry): Promise<Scenario> {
+// HandyRides v0.15.3 results from the team deck (fleet sizes, miles, depot = center of mass of origins)
+export interface HR153 { city: string; year: number; trips: number; groups0: number; groups: number; avo: number; fleet: number; service: number | null; empty: number; depotEmpty: number | null; loiter: number | null; depot: [number, number] | null; exact: boolean }
+export const hr153 = fetch(`${import.meta.env.BASE_URL}data/handyrides_v0153.json`).then(r => r.json()).then(j => j.runs as HR153[]).catch(() => [] as HR153[]);
+/** Report and HandyRides scenarios use one depot where HandyRides puts it: the center of mass of trip origins. */
+async function placeDepot(sc: Scenario, e: IndexEntry) {
+  if (e.source !== 'report' && e.source !== 'handyrides') return;
+  const runs = await hr153; const year = e.year ?? sc.meta.year; sc.meta.year = year;
+  const r = runs.find(x => x.city === e.city && x.year === year && x.depot);
+  if (r?.depot) { sc.meta.depotAt = r.depot; return; }
+  const T = sc.trips; let la = 0, lo = 0, n = 0;
+  for (let i = 0; i < T.olat.length; i++) if (T.olat[i] !== null && !isNaN(T.olat[i])) { la += T.olat[i]; lo += T.olon[i]; n++; }
+  if (n) sc.meta.depotAt = [la / n, lo / n];
+}
+async function loadScenario(e: IndexEntry): Promise<Scenario> { const sc = await loadScenarioRaw(e); await placeDepot(sc, e); return sc; }
+async function loadScenarioRaw(e: IndexEntry): Promise<Scenario> {
   if (e.source === 'handyrides')
     return scenarioFromHandyRides(await gunzipText(e.file), e.bob ? await gunzipText(e.bob) : null,
       { name: e.label ?? e.id, capacity: e.seats ?? 4, mph: e.mph ?? 20, plannedFleet: e.planned_fleet, city: e.city });

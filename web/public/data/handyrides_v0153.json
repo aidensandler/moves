@@ -1,0 +1,11 @@
+{
+ "source": "HandyRides v0.15.3 runs in the Team 12 deck v11 (slides 10-15 and 21-26)",
+ "runs": [
+  {"city": "montgomery", "year": 2026, "trips": 1002,   "groups0": 842,   "groups": 744,   "avo": 1.35, "fleet": 32,   "service": 1187,   "empty": 404,   "depotEmpty": 30,    "loiter": 45324,   "depot": [40.007051, -75.280424], "exact": true},
+  {"city": "montgomery", "year": 2028, "trips": 25000,  "groups0": 21586, "groups": 15227, "avo": 1.64, "fleet": 755,  "service": 84880,  "empty": 15453, "depotEmpty": 2716,  "loiter": 905112,  "depot": [40.070183, -75.283790], "exact": true},
+  {"city": "montgomery", "year": 2030, "trips": 100000, "groups0": 76351, "groups": 47176, "avo": 2.12, "fleet": 3098, "service": 324147, "empty": 74296, "depotEmpty": 17301, "loiter": 3780679, "depot": [40.083773, -75.253450], "exact": false},
+  {"city": "mercer",     "year": 2026, "trips": 1001,   "groups0": 826,   "groups": 748,   "avo": 1.34, "fleet": 16,   "service": null,   "empty": 439,   "depotEmpty": null,  "loiter": null,    "depot": null, "exact": true},
+  {"city": "mercer",     "year": 2028, "trips": 25000,  "groups0": 22599, "groups": 15493, "avo": 1.61, "fleet": 601,  "service": 86750,  "empty": 16527, "depotEmpty": 2258,  "loiter": 651175,  "depot": [40.273544, -74.718982], "exact": true},
+  {"city": "mercer",     "year": 2030, "trips": 100002, "groups0": 86247, "groups": 54287, "avo": 1.84, "fleet": 3063, "service": 386204, "empty": 87947, "depotEmpty": 14866, "loiter": 3506595, "depot": [40.261311, -74.698613], "exact": false}
+ ]
+}
